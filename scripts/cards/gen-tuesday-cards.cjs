@@ -1,17 +1,27 @@
-// 화요일 글 "또래 이야기" — '국민학교'라고 말해도 되는 사이 (2026-12-01 게시분)
+// 화요일 글 "또래 이야기" 카드 — 크림 바탕, 세트마다 assets/instagram/<slug>/set.json 을 읽어 굽는다.
 //
-//   node scripts/cards/gen-insta-peer-words.cjs            → assets/instagram/peer-words-2026-12/card-1..6.jpg
+//   node scripts/cards/gen-tuesday-cards.cjs <slug>      → assets/instagram/<slug>/card-1..N.jpg
 //
-// 계획표(docs/social/instagram-plan-2026-11.md) 27번 "또래끼리라 편한 것 — 설명 안 해도 되는 것들".
-// 숫자·통계 없이 쓴다. 끝 장은 앱의 추억 물음 h8을 그대로 묻는다(댓글로 한 곡).
-// 모양은 11월 화요일 세트(real-want·memory-daily-line)의 크림 바탕을 따른다. 글꼴은 고운돋움.
+// set.json:
+//   { "label": "또래 이야기", "band": "티타 · 45세 이상 또래",
+//     "pages": [
+//       { "type": "cover", "title": "…<br>…", "sub": "…" },
+//       { "type": "scene", "title": "…", "body": "…" },          // 흰 상자
+//       { "type": "turn",  "title": "…", "body": "…" },          // 숲색 상자(전환)
+//       { "type": "ask",   "k": "하나 여쭤볼게요", "q": "…", "a": "…", "note": "…<b>강조</b>…" }   // 마지막 장
+//     ] }
+// 원칙(docs/social/instagram-plan-2026-11.md): 무이모지, 숫자는 원문 확인분만, 결핍을 그 사람 것으로 짚지 않는다,
+// 욕구로 열고 또래로 닫는다, '45세 이상'. 모양은 11월 화요일 세트의 크림 바탕, 글꼴은 고운돋움.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const SLUG = 'peer-words-2026-12';
+const SLUG = process.argv[2];
+if (!SLUG) { console.error('쓰는 법: node scripts/cards/gen-tuesday-cards.cjs <slug>'); process.exit(1); }
 const DIR = path.join(__dirname, '../../assets/instagram', SLUG);
+const set = JSON.parse(fs.readFileSync(path.join(DIR, 'set.json'), 'utf8'));
+const LABEL = set.label || '또래 이야기', BAND = set.band || '티타 · 45세 이상 또래';
 const FONT = 'file://' + path.join(__dirname, 'fonts/GowunDodum-Regular.woff2');
 const W = 1080, H = 1350;
 
@@ -63,48 +73,36 @@ h2{font-size:76px;line-height:1.32;letter-spacing:-.03em;word-break:keep-all}
 .band .next{color:#D4B895;font-size:32px}
 `;
 
-const N = 6;
-const scene = (i, title, body, alt) => `
-<div class="card${alt ? ' alt' : ''}">
-  <div class="top"><div class="brand">티타</div><div class="no">${i} / ${N}</div></div>
-  <div class="mid"><h2>${title}</h2>
-  <div class="box"><p>${body}</p></div></div>
-  <div class="band"><span>또래 이야기</span><span class="next">넘겨보세요 ›</span></div>
-</div>`;
-
-const pages = [
-  `<div class="card">
-    <div class="top"><div class="label">또래 이야기</div><div class="no">1 / ${N}</div></div>
-    <div class="mid"><h1>'국민학교'라고<br>말해도 되는 사이</h1>
-    <div class="sub">설명 안 해도 통하는 게 있잖아요.</div></div>
-    <div class="band"><span>티타 · 45세 이상 또래</span><span class="next">넘겨보세요 ›</span></div>
-  </div>`,
-  scene(2, '삐삐에 8282가 찍히면<br>공중전화부터 찾았잖아요', '뒤에 줄 선 사람 눈치 보면서요.<br>동전 떨어지는 소리에 마음이 급해지구요.', true),
-  scene(3, '공테이프 넣어 놓고<br>라디오 앞에서 기다렸어요', '좋아하는 노래가 나오면 녹음 버튼을 누르려구요.<br>디제이 말이 겹치면 그렇게 아까웠죠.', false),
-  scene(4, '토요일에도<br>학교에 갔잖아요', '4교시 끝나고 친구들이랑 먹던 떡볶이가 제일 맛있었구요.', true),
-  `<div class="card">
-    <div class="top"><div class="brand">티타</div><div class="no">5 / ${N}</div></div>
-    <div class="mid"><h2>이걸 설명부터 해야 하면<br>이야기가 시작도 안 돼요</h2>
-    <div class="box dark"><p>또래끼리는 "그때 그랬지" 한마디면 돼요. 그래서 바로 다음 이야기로 넘어가요.</p></div></div>
-    <div class="band"><span>또래 이야기</span><span class="next">넘겨보세요 ›</span></div>
-  </div>`,
-  `<div class="card alt">
-    <div class="top"><div class="brand">티타</div><div class="no">6 / ${N}</div></div>
+const N = set.pages.length;
+const top = (i, first) => `<div class="top"><div class="${first ? 'label' : 'brand'}">${first ? LABEL : '티타'}</div><div class="no">${i} / ${N}</div></div>`;
+const band = (left, right) => `<div class="band"><span>${left}</span><span class="next">${right}</span></div>`;
+const render = {
+  cover: (p, i) => `<div class="card">${top(i, true)}
+    <div class="mid"><h1>${p.title}</h1><div class="sub">${p.sub || ''}</div></div>
+    ${band(BAND, '넘겨보세요 ›')}</div>`,
+  scene: (p, i) => `<div class="card${i % 2 === 0 ? ' alt' : ''}">${top(i)}
+    <div class="mid"><h2>${p.title}</h2><div class="box"><p>${p.body}</p></div></div>
+    ${band(LABEL, '넘겨보세요 ›')}</div>`,
+  turn: (p, i) => `<div class="card${i % 2 === 0 ? ' alt' : ''}">${top(i)}
+    <div class="mid"><h2>${p.title}</h2><div class="box dark"><p>${p.body}</p></div></div>
+    ${band(LABEL, '넘겨보세요 ›')}</div>`,
+  ask: (p, i) => `<div class="card${i % 2 === 0 ? ' alt' : ''}">${top(i)}
     <div class="mid"><div class="box dark" style="margin-top:0">
-      <p class="k">하나 여쭤볼게요</p>
-      <p class="q">교복 입던 시절에 제일 좋아한 노래가 뭐였어요?</p>
-      <p class="a">댓글로 한 곡만 알려 주세요.</p>
+      <p class="k">${p.k}</p><p class="q">${p.q}</p>${p.a ? `<p class="a">${p.a}</p>` : ''}
     </div>
-    <div class="note">티타는 <b>45세 이상</b>만 쓰는 앱이에요. 홈에서 이런 물음을 매일 하나씩 여쭤봐요. 적어 두신 추억은 <b>나만 봐요.</b></div>
+    <div class="note">${p.note}</div>
     <div class="tags"><span>@titakorea</span><span>tita-app.com</span></div></div>
-    <div class="band"><span>티타 · 45세 이상 또래</span><span class="next">저장하기 ♡</span></div>
-  </div>`,
-];
+    ${band(BAND, '저장하기 ♡')}</div>`,
+};
+const pages = set.pages.map((p, i) => {
+  if (!render[p.type]) { console.error(`모르는 장 종류: ${p.type}`); process.exit(1); }
+  return render[p.type](p, i + 1);
+});
 
 fs.mkdirSync(DIR, { recursive: true });
 for (const f of fs.readdirSync(DIR)) if (/^card-\d+\.(jpe?g|png)$/.test(f)) fs.unlinkSync(path.join(DIR, f));
 pages.forEach((html, i) => {
-  const f = path.join(os.tmpdir(), `_peer_${i + 1}.html`);
+  const f = path.join(os.tmpdir(), `_tue_${SLUG}_${i + 1}.html`);
   const png = path.join(DIR, `card-${i + 1}.png`), jpg = png.replace(/\.png$/, '.jpg');
   fs.writeFileSync(f, `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body>${html}</body></html>`);
   execFileSync(SHELL, ['--headless', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',

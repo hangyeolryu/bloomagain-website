@@ -137,3 +137,13 @@ git add assets/instagram/published.json && git commit -m "chore(인스타): insi
 * **Insufficient developer role** — 로그인한 인스타 계정이 앱 테스터가 아님. 다른 계정으로 로그인돼 있거나 초대 미수락.
 * 캐러셀은 **2~10장**, 캡션 **2,200자**, 해시태그 **30개**가 상한. 스크립트가 먼저 막는다.
 * 하루 게시 상한은 계정당 **100건**(24시간). 우리 쓰임엔 안 닿는다.
+
+## 화요일 글 — 크림 바탕 "또래 이야기"
+
+```bash
+# 1) assets/instagram/<slug>/set.json (장 종류: cover·scene·turn·ask) 과 caption.txt 를 쓴다 — peer-words-2026-12 를 본보기로
+node scripts/cards/gen-tuesday-cards.cjs <slug>          # card-1..N.jpg
+echo "<slug> 2026-12-08" >> assets/instagram/queue.txt   # 뒤의 날짜부터 게시(화요일 날짜를 적는다)
+```
+
+날짜를 적어 두면 그 전 목요일 크론이 이 세트를 갈 곳 대신 올리지 않는다.
