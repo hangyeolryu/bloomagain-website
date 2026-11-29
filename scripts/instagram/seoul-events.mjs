@@ -149,21 +149,31 @@ function select(rows) {
 // 큐가 빈 목요일에 크론이 부른다. 사람이 고를 때보다 보수적으로:
 //   · 전시·축제만 — 하루짜리 공연·강좌는 예약제인지 API로 알 수 없다(11/15 플루트 독주회가 그랬다)
 //   · 일주일 넘게 하고, 닷새 넘게 남은 것 — 글 보고 주말에 갈 수 있어야 한다
-//   · 앞 세트에 실은 건 빼고, 한 건물에 한 건, 한 구에 세 건까지
+//   · 앞 세트에 실은 건 4주 동안 빼고(그 뒤엔 모자랄 때만 다시), 한 건물에 한 건, 한 구에 세 건까지
 //   · 이름 들으면 아는 곳(VENUE)이거나 중심부 — 동네 도서관 북큐레이션·졸업전시는 뺀다
 const AUTO_CATS = ["전시/미술", "축제-전통/역사", "축제-문화/예술"];
 const AUTO_SKIP = /도서관|졸업|북큐레이션|원화 전시|공모|협력전시|수강|체험전|연계|예약|사전신청|신청자|접수/;
 // 사람 없이 나가는 글이라 무거운 주제는 싣지 않는다(티타 축은 "즐기기"). 이런 전시는 손으로 고를 때만.
 const AUTO_HEAVY = /항쟁|양심수|추모|참사|위안부|일본군|학살|규탄|희생자/;
 const normKey = (t) => t.replace(/[^가-힣a-zA-Z0-9]/g, "").slice(0, 12);
+// 앞 세트에 실은 행사 → 마지막으로 실은 때(ms). 게시 장부(published.json)의 날짜를 쓰고,
+// 아직 안 올라간 세트(큐 대기)는 "방금 실은 것"으로 본다.
 function usedTitles() {
-  const root = join(ROOT, "assets/instagram"), keys = new Set();
+  const root = join(ROOT, "assets/instagram"), last = new Map();
+  let ledger = {};
+  try { ledger = JSON.parse(readFileSync(join(root, "published.json"), "utf8")); } catch { /* 장부가 없으면 전부 방금 실은 것으로 */ }
   for (const d of readdirSync(root)) {
     const f = join(root, d, "set.json");
     if (!existsSync(f)) continue;
-    try { for (const e of JSON.parse(readFileSync(f, "utf8")).events || []) keys.add(normKey(e.title)); } catch { /* 깨진 세트는 건너뛴다 */ }
+    const at = ledger[d]?.published_at ? Date.parse(ledger[d].published_at) : Date.now();
+    try {
+      for (const e of JSON.parse(readFileSync(f, "utf8")).events || []) {
+        const k = normKey(e.title);
+        last.set(k, Math.max(last.get(k) || 0, at));
+      }
+    } catch { /* 깨진 세트는 건너뛴다 */ }
   }
-  return keys;
+  return last;
 }
 // "동양화에 기운 Hearts Inclined to Ink" → "동양화에 기운", "아트페어(ARTNOMAD ARTFAIR)" → "아트페어"
 function tidyTitle(t) {
@@ -189,23 +199,40 @@ function autoScore(e) {
   if (isVague(e)) n -= 5;
   return n;
 }
+// 한 번 실은 전시를 다시 실어도 되는 간격. 2026-11-29: "한 번 실으면 영영 제외"였더니 4주 만에
+// 풀이 말랐다(11/19 6건 → 11/26 4건 → 11/29 미리 보기 3건). 서울 공공 전시는 대개 서너 달씩 하니,
+// 4주가 지나면 "아직 하고 있는 곳"으로 다시 싣는다. 처음 싣는 것이 늘 먼저다.
+const REUSE_AFTER_DAYS = 28;
+const AUTO_MIN = parseInt(opt("min-score", "11"));   // 미리 보기에서 --min-score 9 로 문턱 아래 후보를 볼 수 있다
 function autoPick(sel, n = 6) {
   const used = usedTitles(), perPlace = new Set(), perGu = {}, out = [];
+  const reuseBefore = Date.now() - REUSE_AFTER_DAYS * 86400000;
   sel = sel.map((e) => ({ ...e, auto: autoScore(e) })).sort((a, b) => b.auto - a.auto || d0(a.END_DATE) - d0(b.END_DATE));
-  for (const e of sel) {
-    if (!AUTO_CATS.includes(e.CODENAME)) continue;
+  const ok = (e) => {
+    if (!AUTO_CATS.includes(e.CODENAME)) return false;
     const s = d0(e.STRTDATE), en = d0(e.END_DATE);
-    if ((en - s) / 86400000 < 7 || (en - today) / 86400000 < 5) continue;
-    if (s > new Date(today.getTime() + 7 * 86400000)) continue;          // 일주일 안에 시작하는 것까지만
-    if (AUTO_SKIP.test(e.TITLE + " " + (e.PLACE || "") + " " + (e.USE_TRGT || ""))) continue;
-    if (AUTO_HEAVY.test(e.TITLE)) continue;
-    if (e.auto < 11) continue;                                            // 공공 기관이거나 기관 등록 행사쯤 돼야 넘는다
-    if (used.has(normKey(e.title))) continue;
-    const place = shortPlace(e.PLACE).replace(/\s/g, "").slice(0, 8);      // "서울대학교미술관 2-"와 "… 코어라운지"는 같은 건물
-    if (!place || perPlace.has(place) || (perGu[e.GUNAME] || 0) >= 3) continue;
+    if ((en - s) / 86400000 < 7 || (en - today) / 86400000 < 5) return false;
+    if (s > new Date(today.getTime() + 7 * 86400000)) return false;       // 일주일 안에 시작하는 것까지만
+    if (AUTO_SKIP.test(e.TITLE + " " + (e.PLACE || "") + " " + (e.USE_TRGT || ""))) return false;
+    if (AUTO_HEAVY.test(e.TITLE)) return false;
+    return e.auto >= AUTO_MIN;                                            // 공공 기관이거나 기관 등록 행사쯤 돼야 넘는다
+  };
+  const take = (e, again) => {
+    const place = shortPlace(e.PLACE).replace(/\s/g, "").slice(0, 8);     // "서울대학교미술관 2-"와 "… 코어라운지"는 같은 건물
+    if (!place || perPlace.has(place) || (perGu[e.GUNAME] || 0) >= 3) return;
     perPlace.add(place); perGu[e.GUNAME] = (perGu[e.GUNAME] || 0) + 1;
-    out.push({ ...e, title: tidyTitle(e.title) });
+    out.push({ ...e, title: tidyTitle(e.title), again });
+  };
+  // 1) 처음 싣는 것부터
+  for (const e of sel) {
     if (out.length >= n) break;
+    if (ok(e) && !used.has(normKey(e.title))) take(e, false);
+  }
+  // 2) 모자라면 4주 넘게 지난 것 중 아직 하고 있는 전시로 채운다(끝이 2주 넘게 남은 것만)
+  for (const e of sel) {
+    if (out.length >= n) break;
+    const at = used.get(normKey(e.title));
+    if (ok(e) && at && at <= reuseBefore && (d0(e.END_DATE) - today) / 86400000 >= 14) take(e, true);
   }
   return out;
 }
@@ -334,8 +361,9 @@ try {
   if (flag("auto")) {
     if (KEY === "sample") throw new Error("SEOUL_API_KEY가 없다 — 자동 선별은 전체 데이터가 있어야 한다.");
     const picked = autoPick(sel, parseInt(opt("n", "6")));
-    picked.forEach((e, i) => console.log(`${String(i + 1).padStart(2)}. [${e.auto}] ${e.when.padEnd(22)} ${e.CODENAME.padEnd(8)} ${e.GUNAME.padEnd(5)} ${e.title} · ${shortPlace(e.PLACE)}`));
-    if (picked.length < 4) throw new Error(`자동으로 고를 만한 행사가 ${picked.length}건뿐이다(4건 미만). 세트를 만들지 않는다 — 손으로 골라 --make 할 것.`);
+    picked.forEach((e, i) => console.log(`${String(i + 1).padStart(2)}. [${e.auto}] ${e.when.padEnd(22)} ${e.CODENAME.padEnd(8)} ${e.GUNAME.padEnd(5)} ${e.title} · ${shortPlace(e.PLACE)}${e.again ? "  (다시 싣기)" : ""}`));
+    // 3건이면 일정 카드 한 장이 꽉 찬다 — 빠지는 주를 만드느니 3건으로 나간다. 2건 이하는 세트가 안 된다.
+    if (picked.length < 3) throw new Error(`자동으로 고를 만한 행사가 ${picked.length}건뿐이다(3건 미만). 세트를 만들지 않는다 — 손으로 골라 --make 할 것.`);
     const { slug, nth } = autoSlug(picked);
     if (flag("dry-run")) { console.log(`\n(dry-run) ${slug} — ${picked.length}건, 그 달 ${nth}번째 세트. 만들지 않았다.`); process.exit(0); }
     await makeSet(slug, picked, { nth });
