@@ -1,85 +1,104 @@
 [
-  {
-    "created_at": "2026-11-12T14:10:23.854Z",
-    "spec": "example.json",
-    "account": "act_410621907654920",
-    "currency": "USD",
-    "name": "티타 앱설치 · 안드로이드 · 여성 45+ · 2026-11",
-    "status": "PAUSED",
-    "error": "POST act_410621907654920/campaigns → Invalid parameter · code 100/4834011 · Must specify True or False in is_adset_budget_sharing_enabled field: You must specify True or False in the field is_adset_budget_sharing_enabled  if you are not using campaign budget. Passing in True will enable your ad sets to share 20% of their budget to optimize overall performance. · fbtrace AmB1GLFo0c3dEY38c-4Y1G2"
+ {
+  "created_at": "2026-11-12T14:10:23.854Z",
+  "spec": "example.json",
+  "account": "act_410621907654920",
+  "currency": "USD",
+  "name": "티타 앱설치 · 안드로이드 · 여성 45+ · 2026-11",
+  "status": "PAUSED",
+  "error": "POST act_410621907654920/campaigns → Invalid parameter · code 100/4834011 · Must specify True or False in is_adset_budget_sharing_enabled field: You must specify True or False in the field is_adset_budget_sharing_enabled  if you are not using campaign budget. Passing in True will enable your ad sets to share 20% of their budget to optimize overall performance. · fbtrace AmB1GLFo0c3dEY38c-4Y1G2"
+ },
+ {
+  "created_at": "2026-11-12T14:10:35.976Z",
+  "spec": "example.json",
+  "account": "act_410621907654920",
+  "currency": "USD",
+  "name": "티타 앱설치 · 안드로이드 · 여성 45+ · 2026-11",
+  "status": "ARCHIVED",
+  "campaign_id": "120250089378940724",
+  "adset_id": "120250089379260724",
+  "resumed_at": "2026-11-12T14:19:16.632Z",
+  "creative_id": "2389820111791522",
+  "ad_id": "120250089623500724",
+  "replaced": {
+   "old_ad_id": "120250089506560724",
+   "old_creative_id": "1127201353617724",
+   "at": "2026-11-12T14:31:36.913Z",
+   "reason": "creative_features OPT_OUT 적용 버전으로 교체"
   },
-  {
-    "created_at": "2026-11-12T14:10:35.976Z",
-    "spec": "example.json",
-    "account": "act_410621907654920",
-    "currency": "USD",
-    "name": "티타 앱설치 · 안드로이드 · 여성 45+ · 2026-11",
-    "status": "ARCHIVED",
-    "campaign_id": "120250089378940724",
-    "adset_id": "120250089379260724",
-    "resumed_at": "2026-11-12T14:19:16.632Z",
-    "creative_id": "2389820111791522",
-    "ad_id": "120250089623500724",
-    "replaced": {
-      "old_ad_id": "120250089506560724",
-      "old_creative_id": "1127201353617724",
-      "at": "2026-11-12T14:31:36.913Z",
-      "reason": "creative_features OPT_OUT 적용 버전으로 교체"
-    },
-    "archived_at": "2026-11-12T15:32:30.613Z",
-    "archived_reason": "스크립트 테스트용 예시(10월 카드). /dream A/B로 대체"
+  "archived_at": "2026-11-12T15:32:30.613Z",
+  "archived_reason": "스크립트 테스트용 예시(10월 카드). /dream A/B로 대체"
+ },
+ {
+  "created_at": "2026-11-12T15:15:16.596Z",
+  "spec": "dream-goal-2026-11.json",
+  "account": "act_410621907654920",
+  "currency": "USD",
+  "name": "티타AI /dream A/B · 여성 45+ · 2026-11",
+  "status": "PAUSED",
+  "campaign_id": "120250090305150724",
+  "adset_id": "120250090305710724",
+  "creative_id": "4841728529441131",
+  "ad_id": "120250137093900724",
+  "replaced": {
+   "old_ad_id": "120250090306960724",
+   "old_creative_id": "1692035265772187",
+   "at": "2026-11-16T01:38:52.672Z",
+   "reason": "utm_content=a 붙인 크리에이티브로 교체, 옛 광고 PAUSED"
   },
-  {
-    "created_at": "2026-11-12T15:15:16.596Z",
-    "spec": "dream-goal-2026-11.json",
-    "account": "act_410621907654920",
-    "currency": "USD",
-    "name": "티타AI /dream A/B · 여성 45+ · 2026-11",
-    "status": "PAUSED",
-    "campaign_id": "120250090305150724",
-    "adset_id": "120250090305710724",
-    "creative_id": "4841728529441131",
-    "ad_id": "120250137093900724",
-    "replaced": {
-      "old_ad_id": "120250090306960724",
-      "old_creative_id": "1692035265772187",
-      "at": "2026-11-16T01:38:52.672Z",
-      "reason": "utm_content=a 붙인 크리에이티브로 교체, 옛 광고 PAUSED"
-    },
-    "link": "https://tita-app.com/dream/?v=a&utm_source=meta&utm_medium=paid&utm_campaign=dream_2026_11&utm_content=a"
+  "link": "https://tita-app.com/dream/?v=a&utm_source=meta&utm_medium=paid&utm_campaign=dream_2026_11&utm_content=a"
+ },
+ {
+  "created_at": "2026-11-12T15:15:27.204Z",
+  "spec": "dream-dream-2026-11.json",
+  "account": "act_410621907654920",
+  "currency": "USD",
+  "name": "티타AI 작은 목표 · /dream · 여성 45+ · 2026-11",
+  "status": "PAUSED",
+  "campaign_id": "120250090305150724",
+  "attached_to": "티타AI /dream A/B · 여성 45+ · 2026-11",
+  "adset_id": "120250090310400724",
+  "creative_id": "3653432654823743",
+  "ad_id": "120250137094620724",
+  "replaced": {
+   "old_ad_id": "120250090312640724",
+   "old_creative_id": "1611028540185121",
+   "at": "2026-11-16T01:38:58.397Z",
+   "reason": "utm_content=b 붙인 크리에이티브로 교체, 옛 광고 PAUSED"
   },
-  {
-    "created_at": "2026-11-12T15:15:27.204Z",
-    "spec": "dream-dream-2026-11.json",
-    "account": "act_410621907654920",
-    "currency": "USD",
-    "name": "티타AI 작은 목표 · /dream · 여성 45+ · 2026-11",
-    "status": "PAUSED",
-    "campaign_id": "120250090305150724",
-    "attached_to": "티타AI /dream A/B · 여성 45+ · 2026-11",
-    "adset_id": "120250090310400724",
-    "creative_id": "3653432654823743",
-    "ad_id": "120250137094620724",
-    "replaced": {
-      "old_ad_id": "120250090312640724",
-      "old_creative_id": "1611028540185121",
-      "at": "2026-11-16T01:38:58.397Z",
-      "reason": "utm_content=b 붙인 크리에이티브로 교체, 옛 광고 PAUSED"
-    },
-    "link": "https://tita-app.com/dream/?v=a&utm_source=meta&utm_medium=paid&utm_campaign=dream_2026_11&utm_content=b"
+  "link": "https://tita-app.com/dream/?v=a&utm_source=meta&utm_medium=paid&utm_campaign=dream_2026_11&utm_content=b"
+ },
+ {
+  "created_at": "2026-11-13T15:10:53.978Z",
+  "spec": "dream-c-autumn-2026-11.json",
+  "account": "act_410621907654920",
+  "currency": "USD",
+  "name": "티타AI /dream A/B · 여성 45+ · 2026-11",
+  "status": "PAUSED",
+  "campaign_id": "120250090305150724",
+  "attached_to": "티타AI /dream A/B · 여성 45+ · 2026-11",
+  "adset_id": "120250106564810724",
+  "image_hash": "bdad44ed75c85b1ac8c24fb87ef8473d",
+  "creative_id": "4568033243471980",
+  "ad_id": "120250106566280724"
+ },
+ {
+  "created_at": "2026-12-01T05:30:00.000Z",
+  "spec": "(api 직접) 통합 세트 재세팅",
+  "account": "act_410621907654920",
+  "currency": "USD",
+  "name": "티타 앱설치 · /dream 소재 · 여성 45+ 안드로이드 · 2026-11",
+  "status": "ACTIVE",
+  "campaign_id": "120250258266570724",
+  "adset_id": "120250358219230724",
+  "ad_ids": {
+   "A": "120250358219460724",
+   "B": "120250358219540724"
   },
-  {
-    "created_at": "2026-11-13T15:10:53.978Z",
-    "spec": "dream-c-autumn-2026-11.json",
-    "account": "act_410621907654920",
-    "currency": "USD",
-    "name": "티타AI /dream A/B · 여성 45+ · 2026-11",
-    "status": "PAUSED",
-    "campaign_id": "120250090305150724",
-    "attached_to": "티타AI /dream A/B · 여성 45+ · 2026-11",
-    "adset_id": "120250106564810724",
-    "image_hash": "bdad44ed75c85b1ac8c24fb87ef8473d",
-    "creative_id": "4568033243471980",
-    "ad_id": "120250106566280724"
-  }
+  "creative_ids": {
+   "A": "2279188926314396",
+   "B": "1795969424993385"
+  },
+  "note": "A·B 세트($3씩, 45-65, 전체 게재위치) → 한 세트 $6/일, 45-59, FB 피드+IG 피드만. 11/25~12/1 $47.45·설치 7·인증 3, 릴스·스토리 $9/65+ $3.3 설치 0이라 제외. 옛 세트 A 120250258266950724·B 120250258272410724 PAUSED(12/01)."
+ }
 ]
