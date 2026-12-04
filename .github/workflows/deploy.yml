@@ -92,6 +92,31 @@ jobs:
           NEXT_PUBLIC_JP_WAITLIST_ENDPOINT=${{ secrets.NEXT_PUBLIC_JP_WAITLIST_ENDPOINT }}
           EOF
 
+      # 시크릿이 비면 빈 설정으로 빌드가 "성공"하고, 배포 인증만 통과하면 로그인·푸시·
+      # 결제가 다 멈춘 사이트가 그대로 나간다(2026-12-04 발견: 웹 레포 시크릿 15개 전부 빈 값).
+      # 필수값과 배포 키가 없으면 빌드 전에 멈춘다. 값은 출력하지 않는다.
+      - name: Check required secrets
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
+        run: |
+          missing=""
+          for k in FIREBASE_SERVICE_ACCOUNT NEXT_PUBLIC_FIREBASE_API_KEY NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN \
+                   NEXT_PUBLIC_FIREBASE_PROJECT_ID NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET \
+                   NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID NEXT_PUBLIC_FIREBASE_APP_ID; do
+            [ -n "${!k}" ] || missing="$missing $k"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::비어 있는 시크릿:$missing — 이대로 배포하면 사이트가 깨집니다. Settings → Secrets and variables → Actions 에 넣은 뒤 다시 실행하세요."
+            exit 1
+          fi
+          echo "필수 시크릿 확인 완료"
+
       - name: Build (static export → out/)
         run: npm run build
 
