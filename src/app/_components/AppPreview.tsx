@@ -1,4 +1,5 @@
-// 앱 화면 미리보기 — 목업(오늘의 결Q / 티타임 / 결친구 프로필)을 홈에 노출.
+// 앱 화면 미리보기 — 목업(오늘의 결Q / 티타임 / 결친구 프로필 / 별 누르기 /
+// 내 추억)을 홈에 노출. 별·추억은 2026-12 추가 — 문구는 앱 화면과 같게 맞춘다.
 // 마크업은 SVG가 많아 dangerouslySetInnerHTML로 그대로 이식하고, CSS는
 // `.tap-root` 스코프로 격리해 홈 전역 스타일과 충돌하지 않게 한다.
 // 원본 목업: scratchpad/tita_app_mockups.html
@@ -106,7 +107,42 @@ const STYLE = `.tap-root{--forest:#1F4E3D; --forest-deep:#143329; --forest-mid:#
 .tap-root .pf-cta{display:flex;align-items:center;gap:12px;margin-top:16px}
 .tap-root .lock{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted-soft);font-size:10.5px;font-weight:600;text-align:center;flex:1;line-height:1.3}
 .tap-root .send{padding:15px 22px;border-radius:999px;border:none;background:var(--forest);color:var(--cream);
-    font-family:var(--font);font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;white-space:nowrap}`;
+    font-family:var(--font);font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tap-root /* ── 별 누르기 ── */
+  .star{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid rgba(31,78,61,.25);border-radius:16px;padding:13px 12px;margin-top:2px}
+.tap-root .star .s-ic{flex:none;color:var(--forest)}
+.tap-root .star .s-mid{flex:1;min-width:0}
+.tap-root .star .s-t{font-size:14px;font-weight:700;line-height:1.35;color:var(--ink)}
+.tap-root .star .s-s{margin-top:3px;font-size:11.5px;line-height:1.45;color:#616161}
+.tap-root .star .s-btn{flex:none;padding:10px 13px;border-radius:999px;border:none;background:var(--forest);color:#fff;font-family:var(--font);font-size:13.5px;font-weight:800;white-space:nowrap}
+.tap-root .int-h{margin:16px 2px 8px;font-size:12px;font-weight:800;color:var(--ink)}
+.tap-root .int-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tap-root .int-chip{font-size:12px;font-weight:600;color:#3C463F;background:#fff;border:1px solid var(--sage-line);padding:6px 11px;border-radius:999px}
+.tap-root .hello{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:40px;text-align:center}
+.tap-root .hello .h-ic{width:40px;height:40px;border-radius:999px;background:var(--tint);display:grid;place-items:center;color:var(--forest)}
+.tap-root .hello p{font-size:13.5px;font-weight:700;color:var(--ink)}
+.tap-root /* ── 내 추억 ── */
+  .mm-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 4px 12px}
+.tap-root .mm-bar .t{font-size:20px;font-weight:800;color:var(--ink)}
+.tap-root .mm-bar .lk{display:flex;align-items:center;gap:4px;font-size:11.5px;color:#616161}
+.tap-root .mm-sum{background:var(--surface);border:1px solid var(--camel-soft);border-radius:16px;padding:12px 14px}
+.tap-root .mm-sum .k{font-size:11.5px;font-weight:700;color:var(--muted)}
+.tap-root .mm-sum .v{margin-top:4px;font-size:13.5px;font-weight:800;line-height:1.45;color:var(--ink)}
+.tap-root .mm-modes{display:flex;gap:6px;margin:12px 0 10px}
+.tap-root .mm-mode{font-size:12.5px;font-weight:800;color:var(--ink);background:#fff;border:1px solid var(--sage-line);padding:7px 12px;border-radius:999px}
+.tap-root .mm-mode.on{background:var(--forest);border-color:var(--forest);color:#fff}
+.tap-root .mm-era{border-left:2.5px solid var(--camel);padding:2px 0 4px 12px;margin:0 0 12px 4px}
+.tap-root .mm-era .h{font-size:13.5px;font-weight:800;color:var(--ink);margin-bottom:7px}
+.tap-root .mm-era .h span{font-size:11.5px;font-weight:500;color:var(--muted);margin-left:5px}
+.tap-root .mm-card{background:#fff;border:1px solid var(--sage-line);border-radius:14px;padding:11px 12px}
+.tap-root .mm-card .top{display:flex;justify-content:space-between;align-items:center}
+.tap-root .mm-kind{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+.tap-root .mm-kind.miss{color:#6F7FA8;background:#EEF0F6}
+.tap-root .mm-kind.happy{color:#C98A1E;background:#FBF1DF}
+.tap-root .mm-card .d{font-size:11px;color:var(--muted-soft)}
+.tap-root .mm-card .q{margin-top:7px;font-size:11.5px;color:var(--muted)}
+.tap-root .mm-card .a{margin-top:4px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.tap-root .mm-fab{position:absolute;right:16px;bottom:18px;display:flex;align-items:center;gap:7px;padding:13px 18px;border-radius:999px;background:var(--forest);color:#fff;font-size:14.5px;font-weight:800;box-shadow:0 10px 22px -8px rgba(20,51,41,.55)}`;
 const MARKUP = `<div class="rack">
 
     <!-- 1. 홈 -->
@@ -275,6 +311,125 @@ const MARKUP = `<div class="rack">
       <div class="caption">결친구 프로필 — 결 매치 · AI 코멘트</div>
     </div>
 
+    <!-- 3. 별 누르기 (2026-12) — 앱의 StarTapCard와 같은 문구 -->
+    <div class="stage">
+      <div class="phone">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="statusbar">
+            <span>3:22</span>
+            <span class="r">
+              <svg width="17" height="12" viewBox="0 0 24 18" fill="currentColor"><path d="M12 3c3.9 0 7.4 1.5 10 4l-2 2a11 11 0 0 0-16 0L2 7a14 14 0 0 1 10-4z" opacity=".9"/><path d="M12 9c1.9 0 3.6.8 4.9 2L12 16l-4.9-5A7 7 0 0 1 12 9z"/></svg>
+              <span class="batt"></span>
+            </span>
+          </div>
+          <div class="scroll">
+            <div class="pf-bar">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+            </div>
+
+            <div class="pf-head">
+              <div class="pf-photo"><img class="pf-img" src="/avatars/p3.jpg" alt="박미영">
+                <span class="pf-check"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              </div>
+              <div style="flex:1;min-width:0">
+                <div class="pf-name">박미영<span>49세</span></div>
+                <div class="pf-loc">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  성남 분당구
+                </div>
+                <div class="pf-desc">애들 대학 보내고 나니 시간이 생겼어요. 전시 보고 나와서 차 한 잔 하는 걸 좋아해요.</div>
+              </div>
+            </div>
+
+            <div class="star">
+              <svg class="s-ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>
+              <div class="s-mid">
+                <div class="s-t">박미영님과 결친구 되고 싶으세요?</div>
+                <div class="s-s">누르셔도 상대는 몰라요. 서로 누르면 그때 알려드리고 방을 열어드려요.</div>
+              </div>
+              <button class="s-btn">별 누르기</button>
+            </div>
+
+            <div class="int-h">박미영님의 관심사</div>
+            <div class="int-chips">
+              <span class="int-chip">전시·박물관</span>
+              <span class="int-chip">필라테스</span>
+              <span class="int-chip">동네 카페</span>
+              <span class="int-chip">와인</span>
+            </div>
+
+            <div class="hello">
+              <span class="h-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V7a1.6 1.6 0 0 0-3.2 0M14.8 10V5a1.6 1.6 0 0 0-3.2 0v5M11.6 10.5V6.5a1.6 1.6 0 0 0-3.2 0V13"/><path d="M18 8.5a1.6 1.6 0 0 1 3.2 0c0 3-1 7.5-4.5 9.3-1.3.7-3 .9-4.3.9a6 6 0 0 1-6-5.2l-.4-2a1.6 1.6 0 0 1 2.9-1.3l1 1.6"/></svg></span>
+              <p>인사를 나누면 이 분의 글도 볼 수 있어요</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="caption">별 누르기 — 서로 눌렀을 때만 알려드려요</div>
+    </div>
+
+    <!-- 4. 내 추억 (2026-12) — 앱의 MemoryAlbumView 때별로 보기 -->
+    <div class="stage">
+      <div class="phone">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="statusbar">
+            <span>3:22</span>
+            <span class="r">
+              <svg width="17" height="12" viewBox="0 0 24 18" fill="currentColor"><path d="M12 3c3.9 0 7.4 1.5 10 4l-2 2a11 11 0 0 0-16 0L2 7a14 14 0 0 1 10-4z" opacity=".9"/><path d="M12 9c1.9 0 3.6.8 4.9 2L12 16l-4.9-5A7 7 0 0 1 12 9z"/></svg>
+              <span class="batt"></span>
+            </span>
+          </div>
+          <div class="scroll">
+            <div class="mm-bar">
+              <span class="t">내 추억</span>
+              <span class="lk"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>나만 봐요</span>
+            </div>
+            <div class="mm-sum">
+              <div class="k">세 조각 모았어요</div>
+              <div class="v">어릴 때 한 조각, 스무 살 무렵 한 조각, 요즘 한 조각</div>
+            </div>
+            <div class="mm-modes">
+              <span class="mm-mode on">때별로</span>
+              <span class="mm-mode">마음별로</span>
+              <span class="mm-mode">최근순</span>
+            </div>
+            <div class="mm-era">
+              <div class="h">어릴 때<span>한 조각</span></div>
+              <div class="mm-card">
+                <div class="top"><span class="mm-kind miss">그리운</span><span class="d">12/2</span></div>
+                <div class="q">교복 입던 시절에 제일 좋아한 노래가 뭐였어요?</div>
+                <div class="a">이문세. 라디오 녹음하려고 테이프 앞에 앉아 있었죠.</div>
+              </div>
+            </div>
+            <div class="mm-era">
+              <div class="h">스무 살 무렵<span>한 조각</span></div>
+              <div class="mm-card">
+                <div class="top"><span class="mm-kind happy">행복했던</span><span class="d">12/4</span></div>
+                <div class="q">첫 월급 받고 제일 먼저 뭐 사셨어요?</div>
+                <div class="a">엄마 내복이랑 내 구두. 구두는 한 번 신고 발이 아파서 못 신었어요.</div>
+              </div>
+            </div>
+            <div class="mm-era">
+              <div class="h">요즘<span>한 조각</span></div>
+              <div class="mm-card">
+                <div class="top"><span class="mm-kind happy">행복했던</span><span class="d">12/6</span></div>
+                <div class="q">이유 없이 좋았던 평범한 하루, 기억나세요?</div>
+                <div class="a">지난주 수요일. 비 오는데 미술관에 사람이 없어서 좋았어요.</div>
+              </div>
+            </div>
+          </div>
+          <div class="mm-fab">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
+            지금 적기
+          </div>
+        </div>
+      </div>
+      <div class="caption">내 추억 — 나만 보는 기록, 때별로 모아요</div>
+    </div>
+
   </div>`;
 
 export function AppPreview() {
@@ -297,7 +452,7 @@ export function AppPreview() {
           앱은 이렇게 생겼어요
         </h2>
         <p className="text-sm sm:text-base mb-2" style={{ color: TITA.muted }}>
-          질문에 답하며 결을 쌓고 · 낮에 가볍게 만나고 · 결이 맞는 또래를 만나요.
+          질문에 답하며 결을 쌓고 · 낮에 가볍게 만나고 · 마음은 별로 조용히 전하고 · 지난 추억은 나만 보게 모아요.
         </p>
       </div>
       <style dangerouslySetInnerHTML={{ __html: STYLE }} />

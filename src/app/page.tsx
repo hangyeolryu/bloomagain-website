@@ -18,6 +18,7 @@ import {
   Sparkles,
   Lock,
   Coffee,
+  Star,
 } from "lucide-react";
 import {
   TITA,
@@ -295,6 +296,34 @@ export default function Home() {
               드려요
             </Bullet>
           </ul>
+        </Section>
+
+        {/* ── 4-B. 별 누르기 · 내 추억 (2026-12) ──
+            앱 화면 문구(StarTapCard·추억 쓰기 시트)와 같은 말을 한다. */}
+        <Section icon={Star} tag="별 누르기 · 내 추억" title="마음은 조용히, 추억은 나만 보게">
+          <ul className="space-y-2.5">
+            <Bullet>
+              <strong>별 누르기</strong> · 결친구 되고 싶은 분께 별을 눌러 두세요.
+              눌러도 상대는 몰라요. 서로 눌렀을 때만 두 분께 알려드리고 대화방을
+              열어드려요.
+            </Bullet>
+            <Bullet>
+              <strong>티타가 대신 물어요</strong> · 한쪽만 눌렀으면 사흘 뒤 티타가
+              누군지 숨긴 채 여쭤봐요. &lsquo;아니에요&rsquo;는 누른 분께 전해지지
+              않아요.
+            </Bullet>
+            <Bullet>
+              <strong>내 추억</strong> · 가끔 옛 기억을 묻는 질문이 와요. 한두 줄이면
+              돼요. 어릴 때, 스무 살 무렵, 요즘처럼 때별로 모아 볼 수 있어요.
+            </Bullet>
+            <Bullet>
+              <strong>나만 봐요</strong> · 추억은 티타도, 결친구도 안 보고 친구
+              찾기에도 안 써요.
+            </Bullet>
+          </ul>
+          <p className="text-xs mt-4" style={{ color: TITA.muted }}>
+            별은 같은 성별 회원끼리만 보여요.
+          </p>
         </Section>
 
         {/* ── 이런 분들께 (페르소나) ─────────────────────────── */}
