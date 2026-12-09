@@ -5,7 +5,8 @@
 // set.json:
 //   { "label": "또래 이야기", "band": "티타 · 45세 이상 또래",
 //     "pages": [
-//       { "type": "cover", "title": "…<br>…", "sub": "…" },
+//       { "type": "cover", "title": "…<br>…", "sub": "…", "photo": "photo.jpg" },   // photo는 선택 — 세트 폴더 기준
+//         사진은 얼굴 없는 컷만(손·찻잔·물건). 아래쪽에 깔고 위로 배경색에 녹인다(insight-15 문법).
 //       { "type": "scene", "title": "…", "body": "…" },          // 흰 상자
 //       { "type": "turn",  "title": "…", "body": "…" },          // 숲색 상자(전환)
 //       { "type": "ask",   "k": "하나 여쭤볼게요", "q": "…", "a": "…", "note": "…<b>강조</b>…" }   // 마지막 장
@@ -71,13 +72,19 @@ h2{font-size:76px;line-height:1.32;letter-spacing:-.03em;word-break:keep-all}
 .band{position:absolute;left:0;right:0;bottom:0;height:140px;background:#1F4E3D;color:#FBF7F0;display:flex;
   justify-content:space-between;align-items:center;padding:0 84px;font-size:36px;letter-spacing:.01em}
 .band .next{color:#D4B895;font-size:32px}
+.bleed{position:absolute;left:0;right:0;bottom:140px;height:640px;z-index:0}
+.bleed img{width:100%;height:100%;object-fit:cover;object-position:center 55%;display:block}
+.bleed:after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,
+  #FBF7F0 0%, rgba(251,247,240,.70) 14%, rgba(251,247,240,.18) 42%, rgba(251,247,240,0) 70%)}
+.card.photo .mid{justify-content:flex-start;padding-top:70px;position:relative;z-index:1}
+.card.photo .top{position:relative;z-index:1}
 `;
 
 const N = set.pages.length;
 const top = (i, first) => `<div class="top"><div class="${first ? 'label' : 'brand'}">${first ? LABEL : '티타'}</div><div class="no">${i} / ${N}</div></div>`;
 const band = (left, right) => `<div class="band"><span>${left}</span><span class="next">${right}</span></div>`;
 const render = {
-  cover: (p, i) => `<div class="card">${top(i, true)}
+  cover: (p, i) => `<div class="card${p.photo ? ' photo' : ''}">${p.photo ? `<div class="bleed"><img src="file://${path.join(DIR, p.photo)}"></div>` : ''}${top(i, true)}
     <div class="mid"><h1>${p.title}</h1><div class="sub">${p.sub || ''}</div></div>
     ${band(BAND, '넘겨보세요 ›')}</div>`,
   scene: (p, i) => `<div class="card${i % 2 === 0 ? ' alt' : ''}">${top(i)}
