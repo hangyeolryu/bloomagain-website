@@ -81,12 +81,12 @@ h2{font-size:76px;line-height:1.32;letter-spacing:-.03em;word-break:keep-all}
 `;
 
 const N = set.pages.length;
-const top = (i, first) => `<div class="top"><div class="${first ? 'label' : 'brand'}">${first ? LABEL : '티타'}</div><div class="no">${i} / ${N}</div></div>`;
+const top = (i, first) => `<div class="top"><div class="${first ? 'label' : 'brand'}">${first ? LABEL : '티타'}</div>${N > 1 ? `<div class="no">${i} / ${N}</div>` : ''}</div>`;
 const band = (left, right) => `<div class="band"><span>${left}</span><span class="next">${right}</span></div>`;
 const render = {
   cover: (p, i) => `<div class="card${p.photo ? ' photo' : ''}">${p.photo ? `<div class="bleed"><img src="file://${path.join(DIR, p.photo)}"></div>` : ''}${top(i, true)}
     <div class="mid"><h1>${p.title}</h1><div class="sub">${p.sub || ''}</div></div>
-    ${band(BAND, '넘겨보세요 ›')}</div>`,
+    ${band(BAND, N > 1 ? '넘겨보세요 ›' : (p.cta || '댓글로 알려 주세요'))}</div>`,
   scene: (p, i) => `<div class="card${i % 2 === 0 ? ' alt' : ''}">${top(i)}
     <div class="mid"><h2>${p.title}</h2><div class="box"><p>${p.body}</p></div></div>
     ${band(LABEL, '넘겨보세요 ›')}</div>`,

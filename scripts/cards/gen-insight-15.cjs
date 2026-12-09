@@ -71,7 +71,7 @@ const H=(f,...l)=>`<h3 style="font-size:${f}px">${l.map(x=>`<span class="line">$
 const SUB=(t,size=36)=>`<div class="sub" style="margin-top:46px;font-size:${size}px">${t}</div>`;
 const EX=(...rows)=>`<div class="ex">${rows.map(r=>`<div>${r[0]?`<span>${r[0]}</span>`:''}${r[1]}</div>`).join('')}</div>`;
 const PAIR=(...rows)=>`<div class="pair">${rows.map(r=>`<div><span>${r[0]}</span><span class="${r[2]}">${r[1]}</span></div>`).join('')}</div>`;
-const CLOSE=`<div class="close"><div class="t">만 45세 이상 · 본인인증을 거친 분들과<br><b>결이 맞는 서넛</b>이 모여 차 한 잔 합니다.</div><div class="tags"><span>관계 연구, 매주 한 편</span><span>@titakorea</span></div></div>`;
+const CLOSE=`<div class="close"><div class="t">45세 이상 · 본인인증을 거친 분들과<br><b>결이 맞는 서넛</b>이 모여 차 한 잔 합니다.</div><div class="tags"><span>관계 연구, 매주 한 편</span><span>@titakorea</span></div></div>`;
 
 const SRC_PANEL='한국보건사회연구원 한국복지패널 · 전국 7,300가구';
 const SRC_STAT='국가데이터처, 2025 고령자통계';
