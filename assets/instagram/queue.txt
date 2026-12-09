@@ -9,12 +9,18 @@ seoul-free-2026-11-w3
 # 예약 줄: "폴더 YYYY-MM-DD" — 그날(KST)부터 올라간다. 블로그 예약 발행과 같은 날.
 real-want-2026-11 2026-11-17
 memory-daily-line 2026-11-24
-seoul-free-2026-11-w4
-seoul-free-2026-12-w1
 peer-words-2026-12 2026-12-01
 after-the-show-2026-12 2026-12-08
+insight-17 2026-12-12
+mon-sweet-potato-2026-12 2026-12-14
 learn-together-2026-12 2026-12-15
+insight-15 2026-12-19
+mon-dongji-2026-12 2026-12-21
 best-day-2026-12 2026-12-22
+insight-14 2026-12-26
+mon-year-end-2026-12 2026-12-28
 new-year-places-2026-12 2026-12-29
 star-quietly-2027-01 2027-01-05
 memory-pieces-2027-01 2027-01-12
+seoul-free-2026-11-w4
+seoul-free-2026-12-w1
