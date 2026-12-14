@@ -127,3 +127,9 @@ jobs:
 
       - name: Deploy to Firebase Hosting
         run: npx --yes firebase-tools@latest deploy --only hosting --project dasi-bom --non-interactive
+
+      # 오늘(KST) 공개된 블로그 글을 네이버·Bing에 수집 요청(IndexNow). 예약 글이 열리는
+      # 아침 빌드에서 자동으로 들어간다. 실패해도 배포는 이미 끝났으니 잡을 실패로 만들지 않는다.
+      - name: Notify Naver/Bing of today's posts (IndexNow)
+        continue-on-error: true
+        run: node scripts/indexnow/submit-today.mjs
