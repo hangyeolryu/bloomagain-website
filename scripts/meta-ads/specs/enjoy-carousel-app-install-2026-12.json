@@ -1,0 +1,101 @@
+{
+  "_comment": "8월 '즐길때' 소재(CPI $1.1, CTR 4.8%)를 앱설치 목표로 다시 돌리는 스펙. 카드 4장 캐러셀, 이미지는 계정에 이미 올라간 해시 그대로(재업로드 없음), 카피도 원본 그대로. 타깃은 지금 켜진 통합 세트와 같게 KR 여성 45-59 안드로이드 미설치자, 지면은 설치가 나온 피드만. 계정 통화 USD, 일 $3. 전부 PAUSED로 만들어진다. 기존 캠페인 아래 세트로 붙이려면: node scripts/meta-ads/create.mjs --campaign 120250258266570724 <이 파일>",
+  "currency": "USD",
+
+  "campaign": {
+    "name": "티타 앱설치 · 즐길때 캐러셀 · 여성 45-59 안드로이드 · 2026-12",
+    "objective": "OUTCOME_APP_PROMOTION",
+    "buying_type": "AUCTION",
+    "special_ad_categories": [],
+    "is_adset_budget_sharing_enabled": false
+  },
+
+  "adset": {
+    "name": "즐길때 · KR 여성 45-59 안드로이드 · 피드만 · 앱설치 · 일 $3",
+    "daily_budget": 3,
+    "billing_event": "IMPRESSIONS",
+    "optimization_goal": "APP_INSTALLS",
+    "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+    "promoted_object": {
+      "application_id": "$env:META_PROMOTED_APP_ID",
+      "object_store_url": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain"
+    },
+    "targeting": {
+      "geo_locations": { "countries": ["KR"], "location_types": ["home", "recent"] },
+      "genders": [2],
+      "age_min": 45,
+      "age_max": 59,
+      "user_os": ["Android"],
+      "device_platforms": ["mobile"],
+      "app_install_state": "not_installed",
+      "publisher_platforms": ["facebook", "instagram"],
+      "facebook_positions": ["feed"],
+      "instagram_positions": ["stream"],
+      "targeting_automation": { "advantage_audience": 0 },
+      "targeting_relaxation_types": { "lookalike": 0, "custom_audience": 0 }
+    }
+  },
+
+  "creative": {
+    "name": "즐길때 · 캐러셀 4장 · 앱설치 · 2026-12",
+    "degrees_of_freedom_spec": {
+      "creative_features_spec": {
+        "image_templates": { "enroll_status": "OPT_OUT" },
+        "image_touchups": { "enroll_status": "OPT_OUT" },
+        "image_brightness_and_contrast": { "enroll_status": "OPT_OUT" },
+        "image_uncrop": { "enroll_status": "OPT_OUT" },
+        "text_optimizations": { "enroll_status": "OPT_OUT" },
+        "enhance_cta": { "enroll_status": "OPT_OUT" },
+        "add_text_overlay": { "enroll_status": "OPT_OUT" },
+        "adapt_to_placement": { "enroll_status": "OPT_OUT" },
+        "media_type_automation": { "enroll_status": "OPT_OUT" }
+      }
+    },
+    "object_story_spec": {
+      "page_id": "$env:META_PAGE_ID",
+      "link_data": {
+        "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+        "message": "차한잔, 나들이, 전시회, 연극, 뮤지컬, 여행...\n\n공통의 취향을 가진 친구를 찾으세요!\n만 45세 이상, 본인인증 후 입장 가능\n서로에게 딱 맞는친구들을 만나보실 수 있습니다!",
+        "multi_share_optimized": true,
+        "multi_share_end_card": false,
+        "call_to_action": {
+          "type": "INSTALL_MOBILE_APP",
+          "value": {
+            "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+            "application": "$env:META_PROMOTED_APP_ID"
+          }
+        },
+        "child_attachments": [
+          {
+            "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+            "image_hash": "99e5465a880e9884079d8da576029de3",
+            "name": "만 45세 이상 친구 찾기 앱",
+            "call_to_action": { "type": "INSTALL_MOBILE_APP", "value": { "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain", "application": "$env:META_PROMOTED_APP_ID" } }
+          },
+          {
+            "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+            "image_hash": "acce3df4ca9d91abbf01d3b987faae6b",
+            "name": "같이 갈 사람부터 찾으세요",
+            "call_to_action": { "type": "INSTALL_MOBILE_APP", "value": { "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain", "application": "$env:META_PROMOTED_APP_ID" } }
+          },
+          {
+            "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+            "image_hash": "e025c2ebe2264cd19a4c6371063b2aaf",
+            "name": "고르시면 서넛이 모여요",
+            "call_to_action": { "type": "INSTALL_MOBILE_APP", "value": { "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain", "application": "$env:META_PROMOTED_APP_ID" } }
+          },
+          {
+            "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+            "image_hash": "97da38cae620a2cfaedca11c85245f2e",
+            "name": "결이 맞는 또래를 찾아드려요",
+            "call_to_action": { "type": "INSTALL_MOBILE_APP", "value": { "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain", "application": "$env:META_PROMOTED_APP_ID" } }
+          }
+        ]
+      }
+    }
+  },
+
+  "ad": {
+    "name": "즐길때 · 캐러셀 4장 · 앱설치"
+  }
+}

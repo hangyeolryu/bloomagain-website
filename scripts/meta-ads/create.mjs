@@ -5,6 +5,7 @@
 //   node scripts/meta-ads/create.mjs --dry-run scripts/meta-ads/specs/example.json   # 보낼 페이로드만 출력 (토큰 불필요)
 //   node scripts/meta-ads/create.mjs scripts/meta-ads/specs/example.json             # 실제 생성 → ledger.json 기록
 //   node scripts/meta-ads/create.mjs --campaign 1234567890 specs/b.json              # 이미 있는 캠페인에 세트·크리에이티브·광고만 추가 (A/B 테스트용)
+//   node scripts/meta-ads/create.mjs --adset 1234567890 specs/c.json                 # 이미 있는 광고 세트에 크리에이티브·광고만 추가 (같은 세트 안 소재 비교용)
 //   node scripts/meta-ads/create.mjs --resume specs/x.json                           # 중간에 실패한 걸 이어서
 //
 // 스펙 파일 모양 (specs/example.json 참고):
@@ -12,6 +13,7 @@
 //     "campaign": { name, objective, special_ad_categories, ... }      → POST act_X/campaigns
 //     "adset":    { name, daily_budget(원 단위), targeting, promoted_object, ... }  → POST act_X/adsets
 //     "creative": { name, image(로컬 파일 또는 https URL) 또는 image_hash, object_story_spec }  → POST act_X/adcreatives
+//                 캐러셀이면 link_data.child_attachments[] 각각에 image_hash 대신 image(로컬 파일)를 적어도 된다 — 올려서 hash로 바꿔 준다.
 //     "ad":       { name }                                               → POST act_X/ads
 //   }
 // 문자열 값이 "$env:이름" 이면 .env.local / 환경변수 값으로 바꾼다 (META_APP_ID, META_PAGE_ID 등).
@@ -25,7 +27,11 @@ const DRY = flag("dry-run");
 // --campaign <id>: 캠페인은 안 만들고 그 캠페인 아래에 세트부터 만든다 (A/B 테스트: 같은 캠페인에 세트 둘).
 const CAMPAIGN = opt("campaign", "");
 if (CAMPAIGN && !/^\d+$/.test(CAMPAIGN)) { console.error("--campaign 은 숫자 캠페인 ID"); process.exit(1); }
-const specPath = positional(["--campaign"])[0];
+// --adset <id>: 캠페인·세트 둘 다 안 만들고 그 세트 아래에 크리에이티브·광고만 만든다 (한 세트 안에서 소재끼리 비교).
+const ADSET = opt("adset", "");
+if (ADSET && !/^\d+$/.test(ADSET)) { console.error("--adset 은 숫자 광고 세트 ID"); process.exit(1); }
+if (ADSET && CAMPAIGN) { console.error("--adset 과 --campaign 은 같이 못 쓴다 (세트가 정해지면 캠페인도 정해진다)."); process.exit(1); }
+const specPath = positional(["--campaign", "--adset"])[0];
 if (!specPath) {
   console.error("사용법: node scripts/meta-ads/create.mjs [--dry-run] <스펙.json>");
   process.exit(1);
@@ -104,6 +110,12 @@ else if (typeof img === "string") {
   if (!existsSync(resolve(img))) { console.error(`이미지 파일이 없다: ${img}`); process.exit(1); }
   imageMode = "file";
 }
+// 캐러셀 카드: child_attachments[i].image 가 로컬 파일이면 올려서 image_hash 로 바꾼다. 순서대로 [i] → 파일 경로.
+const childFiles = (S.creative.object_story_spec?.link_data?.child_attachments || []).map((ch) => {
+  if (typeof ch.image !== "string" || /^https?:\/\//.test(ch.image)) return undefined;
+  if (!existsSync(resolve(ch.image))) { console.error(`캐러셀 이미지 파일이 없다: ${ch.image}`); process.exit(1); }
+  return ch.image;
+});
 const creativePayload = (() => {
   const c = strip(S.creative, ["image", "image_hash", "status"]);
   const oss = structuredClone(c.object_story_spec || {});
@@ -111,6 +123,11 @@ const creativePayload = (() => {
     if (imageMode === "hash") oss.link_data.image_hash = S.creative.image_hash;
     if (imageMode === "file") oss.link_data.image_hash = "<업로드 후 image_hash>";
     if (imageMode === "url") oss.link_data.picture = img;
+    (oss.link_data.child_attachments || []).forEach((ch, i) => {
+      if (!childFiles[i]) return;
+      delete ch.image;
+      ch.image_hash = `<업로드 후 image_hash: ${childFiles[i]}>`;
+    });
   }
   return { ...c, object_story_spec: oss };
 })();
@@ -130,6 +147,7 @@ const show = (title, path, p) => {
 show("캠페인", `${ACCOUNT_ID || "act_<META_AD_ACCOUNT_ID>"}/campaigns`, campaignPayload);
 show("광고 세트", `${ACCOUNT_ID || "act_<META_AD_ACCOUNT_ID>"}/adsets`, adsetPayload);
 if (imageMode === "file") console.log(`── POST ${ACCOUNT_ID || "act_<META_AD_ACCOUNT_ID>"}/adimages  (이미지 업로드: ${img})\n`);
+for (const f of childFiles.filter(Boolean)) console.log(`── POST ${ACCOUNT_ID || "act_<META_AD_ACCOUNT_ID>"}/adimages  (캐러셀 이미지 업로드: ${f})\n`);
 show("크리에이티브", `${ACCOUNT_ID || "act_<META_AD_ACCOUNT_ID>"}/adcreatives`, creativePayload);
 show("광고", `${ACCOUNT_ID || "act_<META_AD_ACCOUNT_ID>"}/ads`, adPayload);
 console.log(`예산 단위: ${currency} offset ${offset} (스펙의 ${S.adset.daily_budget ?? S.campaign.daily_budget ?? "-"} → API ${adsetPayload.daily_budget ?? campaignPayload.daily_budget ?? "-"})`);
@@ -149,6 +167,13 @@ if (CAMPAIGN) {
   if (S.campaign.objective && c.objective !== S.campaign.objective) { console.error(`--campaign ${CAMPAIGN}의 목표(${c.objective})가 스펙(${S.campaign.objective})과 다르다.`); process.exit(1); }
   entry.campaign_id = CAMPAIGN; entry.attached_to = c.name;
   console.log(`기존 캠페인에 붙인다: ${c.name} (${CAMPAIGN}, ${c.status})\n`);
+}
+if (ADSET) {
+  const a = await api("GET", ADSET, { fields: "name,status,optimization_goal,campaign_id,campaign{name,objective}" });
+  if (S.campaign.objective && a.campaign?.objective !== S.campaign.objective) { console.error(`--adset ${ADSET}의 캠페인 목표(${a.campaign?.objective})가 스펙(${S.campaign.objective})과 다르다.`); process.exit(1); }
+  if (S.adset.optimization_goal && a.optimization_goal !== S.adset.optimization_goal) { console.error(`--adset ${ADSET}의 최적화 목표(${a.optimization_goal})가 스펙(${S.adset.optimization_goal})과 다르다.`); process.exit(1); }
+  entry.campaign_id = a.campaign_id; entry.adset_id = ADSET; entry.attached_to = `${a.campaign?.name} / ${a.name}`;
+  console.log(`기존 광고 세트에 붙인다: ${a.name} (${ADSET}, ${a.status}) · 캠페인 ${a.campaign?.name}\n`);
 }
 const save = () => writeLedger(ledger);
 
@@ -171,6 +196,20 @@ try {
     console.log(`이미지      ${first.hash}`);
   }
 
+  if (childFiles.some(Boolean) && !entry.creative_id) {
+    entry.image_hashes = entry.image_hashes || [];
+    for (let i = 0; i < childFiles.length; i++) {
+      if (!childFiles[i]) continue;
+      if (!entry.image_hashes[i]) {
+        const up = await api("POST", `${ACCOUNT_ID}/adimages`, { bytes: (await readFile(resolve(childFiles[i]))).toString("base64") });
+        const first = Object.values(up.images || {})[0];
+        if (!first?.hash) throw new Error(`캐러셀 이미지 업로드 응답에 hash가 없다 (${childFiles[i]}): ${JSON.stringify(up)}`);
+        entry.image_hashes[i] = first.hash; await save();
+      }
+      creativePayload.object_story_spec.link_data.child_attachments[i].image_hash = entry.image_hashes[i];
+      console.log(`카드 ${i + 1}     ${entry.image_hashes[i]}  (${childFiles[i]})`);
+    }
+  }
   const cr = entry.creative_id ? { id: entry.creative_id } : await api("POST", `${ACCOUNT_ID}/adcreatives`, creativePayload);
   entry.creative_id = cr.id; await save();
   console.log(`크리에이티브 ${cr.id}`);

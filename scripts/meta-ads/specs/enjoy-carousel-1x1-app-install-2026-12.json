@@ -1,0 +1,165 @@
+{
+  "_comment": "즐길때 캐러셀 4장을 1080×1080(1:1)으로 다시 만든 판. 원본(4:5, enjoy-carousel-app-install-2026-12.json)은 인스타에서 광고 게시물을 열면 정사각으로 가운데만 잘려 로고·배지·푸터가 안 보여서, scripts/cards/gen-enjoy-cards-1x1.cjs 로 같은 문안·같은 체계의 정사각을 구웠다. 카드 이미지는 레포의 PNG를 create.mjs가 올려서 해시로 바꾼다. 본문·카드 이름·CTA·타깃은 원본 스펙 그대로. 전부 PAUSED로 만들어진다. 기존 통합 세트 아래 광고로만 붙이려면: node scripts/meta-ads/create.mjs --adset 120250358219230724 <이 파일>",
+  "currency": "USD",
+  "campaign": {
+    "name": "티타 앱설치 · 즐길때 캐러셀 1:1 · 여성 45-59 안드로이드 · 2026-12",
+    "objective": "OUTCOME_APP_PROMOTION",
+    "buying_type": "AUCTION",
+    "special_ad_categories": [],
+    "is_adset_budget_sharing_enabled": false
+  },
+  "adset": {
+    "name": "즐길때 1:1 · KR 여성 45-59 안드로이드 · 피드만 · 앱설치 · 일 $3",
+    "daily_budget": 3,
+    "billing_event": "IMPRESSIONS",
+    "optimization_goal": "APP_INSTALLS",
+    "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+    "promoted_object": {
+      "application_id": "$env:META_PROMOTED_APP_ID",
+      "object_store_url": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain"
+    },
+    "targeting": {
+      "geo_locations": {
+        "countries": [
+          "KR"
+        ],
+        "location_types": [
+          "home",
+          "recent"
+        ]
+      },
+      "genders": [
+        2
+      ],
+      "age_min": 45,
+      "age_max": 59,
+      "user_os": [
+        "Android"
+      ],
+      "device_platforms": [
+        "mobile"
+      ],
+      "app_install_state": "not_installed",
+      "publisher_platforms": [
+        "facebook",
+        "instagram"
+      ],
+      "facebook_positions": [
+        "feed"
+      ],
+      "instagram_positions": [
+        "stream"
+      ],
+      "targeting_automation": {
+        "advantage_audience": 0
+      },
+      "targeting_relaxation_types": {
+        "lookalike": 0,
+        "custom_audience": 0
+      }
+    }
+  },
+  "creative": {
+    "name": "즐길때 · 캐러셀 4장 1:1 · 앱설치 · 2026-12",
+    "degrees_of_freedom_spec": {
+      "creative_features_spec": {
+        "image_templates": {
+          "enroll_status": "OPT_OUT"
+        },
+        "image_touchups": {
+          "enroll_status": "OPT_OUT"
+        },
+        "image_brightness_and_contrast": {
+          "enroll_status": "OPT_OUT"
+        },
+        "image_uncrop": {
+          "enroll_status": "OPT_OUT"
+        },
+        "text_optimizations": {
+          "enroll_status": "OPT_OUT"
+        },
+        "enhance_cta": {
+          "enroll_status": "OPT_OUT"
+        },
+        "add_text_overlay": {
+          "enroll_status": "OPT_OUT"
+        },
+        "adapt_to_placement": {
+          "enroll_status": "OPT_OUT"
+        },
+        "media_type_automation": {
+          "enroll_status": "OPT_OUT"
+        }
+      }
+    },
+    "object_story_spec": {
+      "page_id": "$env:META_PAGE_ID",
+      "link_data": {
+        "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+        "message": "차한잔, 나들이, 전시회, 연극, 뮤지컬, 여행...\n\n공통의 취향을 가진 친구를 찾으세요!\n만 45세 이상, 본인인증 후 입장 가능\n서로에게 딱 맞는친구들을 만나보실 수 있습니다!",
+        "multi_share_optimized": true,
+        "multi_share_end_card": false,
+        "call_to_action": {
+          "type": "INSTALL_MOBILE_APP",
+          "value": {
+            "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+            "application": "$env:META_PROMOTED_APP_ID"
+          }
+        },
+        "child_attachments": [
+          {
+            "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+            "image": "scripts/cards/enjoy_1x1_1.png",
+            "name": "만 45세 이상 친구 찾기 앱",
+            "call_to_action": {
+              "type": "INSTALL_MOBILE_APP",
+              "value": {
+                "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+                "application": "$env:META_PROMOTED_APP_ID"
+              }
+            }
+          },
+          {
+            "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+            "image": "scripts/cards/enjoy_1x1_2.png",
+            "name": "같이 갈 사람부터 찾으세요",
+            "call_to_action": {
+              "type": "INSTALL_MOBILE_APP",
+              "value": {
+                "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+                "application": "$env:META_PROMOTED_APP_ID"
+              }
+            }
+          },
+          {
+            "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+            "image": "scripts/cards/enjoy_1x1_3.png",
+            "name": "고르시면 서넛이 모여요",
+            "call_to_action": {
+              "type": "INSTALL_MOBILE_APP",
+              "value": {
+                "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+                "application": "$env:META_PROMOTED_APP_ID"
+              }
+            }
+          },
+          {
+            "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+            "image": "scripts/cards/enjoy_1x1_4.png",
+            "name": "결이 맞는 또래를 찾아드려요",
+            "call_to_action": {
+              "type": "INSTALL_MOBILE_APP",
+              "value": {
+                "link": "https://play.google.com/store/apps/details?id=com.bloomagain.bloomagain",
+                "application": "$env:META_PROMOTED_APP_ID"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "ad": {
+    "name": "즐길때 캐러셀 1:1 · 앱설치 (통합)"
+  }
+}
