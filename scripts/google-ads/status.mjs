@@ -80,7 +80,7 @@ try {
   const camps = (await gaql(`SELECT campaign.id, campaign.name, campaign.status, campaign.serving_status, campaign.primary_status, campaign.primary_status_reasons,
     campaign.advertising_channel_type, campaign.advertising_channel_sub_type, campaign.bidding_strategy_type, campaign.target_cpa.target_cpa_micros,
     campaign.maximize_conversions.target_cpa_micros, campaign.app_campaign_setting.app_id, campaign.app_campaign_setting.app_store,
-    campaign.app_campaign_setting.bidding_strategy_goal_type, campaign.start_date, campaign.end_date, campaign_budget.amount_micros, campaign_budget.delivery_method
+    campaign.app_campaign_setting.bidding_strategy_goal_type, campaign.start_date_time, campaign.end_date_time, campaign_budget.amount_micros, campaign_budget.delivery_method
     FROM campaign${notRemoved("campaign")} ORDER BY campaign.id`)).map((r) => ({ ...r.campaign, budget: r.campaignBudget || {} }));
   const kind = (k) => (k.advertisingChannelType === "MULTI_CHANNEL" && (k.advertisingChannelSubType || "").startsWith("APP_CAMPAIGN") ? `앱(${k.appCampaignSetting?.appStore === "GOOGLE_APP_STORE" ? "Android" : k.appCampaignSetting?.appStore || "?"})` : `${k.advertisingChannelType}${k.advertisingChannelSubType && k.advertisingChannelSubType !== "UNSPECIFIED" ? "/" + k.advertisingChannelSubType : ""}`);
   const bid = (k) => {
@@ -91,7 +91,7 @@ try {
   printTable(
     camps.map((k) => ({
       id: k.id, name: k.name, status: k.status, primary: k.primaryStatus || "-", kind: kind(k),
-      budget: k.budget.amountMicros ? `${money(k.budget.amountMicros, CUR)}/일` : "-", bid: bid(k), period: `${k.startDate || ""}${k.endDate && k.endDate !== "2037-12-30" ? `~${k.endDate}` : ""}`,
+      budget: k.budget.amountMicros ? `${money(k.budget.amountMicros, CUR)}/일` : "-", bid: bid(k), period: `${(k.startDateTime || "").slice(0, 10)}${k.endDateTime && !k.endDateTime.startsWith("2037-12-30") ? `~${k.endDateTime.slice(0, 10)}` : ""}`,
     })),
     [{ key: "id", label: "ID" }, { key: "name", label: "이름" }, { key: "status", label: "상태" }, { key: "primary", label: "서빙" }, { key: "kind", label: "종류" }, { key: "budget", label: "예산", right: true }, { key: "bid", label: "입찰" }, { key: "period", label: "기간" }],
   );
@@ -101,6 +101,7 @@ try {
     const line = `  ${k.name}: primary_status ${k.primaryStatus || "-"} · serving_status ${k.servingStatus || "-"}${reasons.length ? ` · 사유 ${reasons.map(reasonKo).join(", ")}` : " · 사유 없음"}`;
     console.log(line);
     if (k.status === "ENABLED" && k.primaryStatus && !["ELIGIBLE", "LEARNING"].includes(k.primaryStatus)) findings.push(`캠페인 "${k.name}" 서빙 상태 ${k.primaryStatus}: ${reasons.map(reasonKo).join(", ") || "사유 미제공"}`);
+    if (k.status === "ENABLED" && k.servingStatus === "SUSPENDED") findings.push(`캠페인 "${k.name}" serving_status SUSPENDED: 결제 잔액 소진(또는 계정 예산 종료)으로 서빙이 멈춘 상태. 충전되면 자동으로 풀린다.`);
     if (k.status === "ENABLED" && k.appCampaignSetting && k.budget.amountMicros && k.targetCpa?.targetCpaMicros && Number(k.budget.amountMicros) < 10 * Number(k.targetCpa.targetCpaMicros))
       findings.push(`캠페인 "${k.name}" 일 예산(${money(k.budget.amountMicros, CUR)})이 타깃 CPA(${money(k.targetCpa.targetCpaMicros, CUR)})의 10배 미만이다. 구글은 앱 캠페인에 tCPA의 10배 이상을 권하고 모자라면 노출을 거의 안 낸다.`);
   }
@@ -110,6 +111,11 @@ try {
   const crit = await gaql(`SELECT campaign.id, campaign_criterion.type, campaign_criterion.negative, campaign_criterion.location.geo_target_constant,
     campaign_criterion.language.language_constant FROM campaign_criterion WHERE campaign_criterion.type IN ('LOCATION', 'LANGUAGE')${INCLUDE_ALL ? "" : " AND campaign.status != 'REMOVED'"}`);
   const geoName = Object.fromEntries(Object.entries(GEO).map(([k, v]) => [String(v), k]));
+  const geoIds = [...new Set(crit.filter((r) => r.campaignCriterion.type === "LOCATION").map((r) => (r.campaignCriterion.location?.geoTargetConstant || "").split("/").pop()).filter(Boolean))];
+  if (geoIds.length) try {
+    for (const r of await gaql(`SELECT geo_target_constant.id, geo_target_constant.name, geo_target_constant.target_type FROM geo_target_constant WHERE geo_target_constant.id IN (${geoIds.join(",")})`))
+      geoName[r.geoTargetConstant.id] = `${r.geoTargetConstant.name}(${r.geoTargetConstant.targetType})`;
+  } catch { /* 이름 못 찾으면 ID 로 보여 준다 */ }
   const langName = Object.fromEntries(Object.entries(LANG).map(([k, v]) => [String(v), k]));
   const byCamp = {};
   for (const r of crit) {
@@ -169,7 +175,7 @@ try {
   let assetRows = [];
   try {
     assetRows = await gaql(`SELECT ad_group_ad_asset_view.field_type, ad_group_ad_asset_view.enabled, ad_group_ad_asset_view.performance_label,
-      ad_group_ad_asset_view.policy_summary.approval_status, ad_group_ad_asset_view.policy_summary.review_status, ad_group_ad_asset_view.policy_summary.policy_topic_entries,
+      ad_group_ad_asset_view.policy_summary,
       asset.id, asset.type, asset.text_asset.text, asset.image_asset.full_size.url, asset.image_asset.full_size.width_pixels, asset.image_asset.full_size.height_pixels,
       asset.youtube_video_asset.youtube_video_id, ad_group_ad.ad.id FROM ad_group_ad_asset_view${INCLUDE_ALL ? "" : " WHERE ad_group_ad.status != 'REMOVED'"}`);
     console.log(`광고 자산 ${assetRows.length}개 (ad_group_ad_asset_view)`);
@@ -189,7 +195,7 @@ try {
     console.log(`광고 자산 뷰 조회 못 함 (${err.message.split("\n")[0]}) → asset.policy_summary 로 대신`);
     const rows = await gaql(`SELECT asset.id, asset.type, asset.text_asset.text, asset.policy_summary.approval_status, asset.policy_summary.review_status, asset.policy_summary.policy_topic_entries FROM asset`);
     printTable(
-      rows.map((r) => ({ id: r.asset.id, type: r.asset.type, text: r.asset.textAsset?.text || "", approval: r.asset.policySummary?.approvalStatus || "-", review: r.asset.policySummary?.reviewStatus || "-" })),
+      rows.filter((r) => r.asset.textAsset?.text || r.asset.policySummary?.approvalStatus).map((r) => ({ id: r.asset.id, type: r.asset.type, text: r.asset.textAsset?.text || "", approval: r.asset.policySummary?.approvalStatus || "-", review: r.asset.policySummary?.reviewStatus || "-" })),
       [{ key: "id", label: "자산 ID" }, { key: "type", label: "종류" }, { key: "text", label: "내용" }, { key: "approval", label: "승인" }, { key: "review", label: "검토" }],
     );
   }

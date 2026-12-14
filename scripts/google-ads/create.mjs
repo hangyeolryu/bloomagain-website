@@ -89,8 +89,9 @@ ops.push({ campaignOperation: { create: {
   campaignBudget: budgetRN,
   appCampaignSetting: { appId: C.app_id, appStore: appStore, biddingStrategyGoalType: goal },
   ...(needsTcpa ? { targetCpa: { targetCpaMicros: toMicros(C.target_cpa) } } : { maximizeConversions: {} }),
-  ...(C.start_date ? { startDate: C.start_date.replace(/-/g, "") } : {}),
-  ...(C.end_date ? { endDate: C.end_date.replace(/-/g, "") } : {}),
+  // v26 부터 start_date/end_date 가 start_date_time/end_date_time 으로 바뀌었다 (계정 시간대 기준). 쓸 일 있으면 --validate 로 먼저 확인.
+  ...(C.start_date ? { startDateTime: C.start_date } : {}),
+  ...(C.end_date ? { endDateTime: C.end_date } : {}),
 } } });
 for (const l of locs) ops.push({ campaignCriterionOperation: { create: { campaign: campaignRN, location: { geoTargetConstant: `geoTargetConstants/${geoOf(l)}` } } } });
 for (const l of langs) ops.push({ campaignCriterionOperation: { create: { campaign: campaignRN, language: { languageConstant: `languageConstants/${langOf(l)}` } } } });
