@@ -63,6 +63,7 @@ try {
       console.log(`결제       ${b.status} · ${b.paymentsAccountInfo?.paymentsAccountName || "-"} / ${b.paymentsAccountInfo?.paymentsProfileName || "-"} · ${(b.startDateTime || "").slice(0, 10)}${b.endDateTime ? ` ~ ${b.endDateTime.slice(0, 10)}` : ""}`);
       if (b.status !== "APPROVED") findings.push(`결제 설정이 ${b.status} 상태다 (APPROVED 가 아니면 광고가 안 나간다).`);
     }
+    if (bills.length) console.log("           (선결제 잔액은 API 에 없다. 결제가 APPROVED 여도 잔액 ₩0이면 광고가 안 나간다 → 화면 결제 → 요약)");
   } catch (err) { console.log(`결제       (조회 못 함: ${err.message.split("\n")[0]})`); }
   try {
     const ab = await gaql(`SELECT account_budget.status, account_budget.approved_spending_limit_type, account_budget.approved_spending_limit_micros,
@@ -242,7 +243,7 @@ try {
 
   // ── 7. 진단 요약 ─────────────────────────────────────────────────────
   console.log(`\n진단 (지출 0 원인 후보)`);
-  if (!findings.length) console.log("  API 로 보이는 걸림돌은 없다. 그래도 노출이 0이면 광고주 인증(구글 애즈 → 결제 → 광고주 인증)과 앱이 Play 스토어에 한국 공개됐는지 확인할 것. 인증 상태는 API 로 안 나온다.");
+  if (!findings.length) console.log("  API 로 보이는 걸림돌은 없다. 그래도 노출이 0이면 선결제 잔액(구글 애즈 → 결제 → 요약. 이 계정은 수동 결제라 잔액 ₩0이면 멈춘다)을 먼저 보고, 다음으로 광고주 인증과 앱의 Play 스토어 한국 공개 여부. 잔액·인증 상태는 API 로 안 나온다.");
   for (const f of findings) console.log(`  - ${f}`);
   console.log(`\n구글 애즈 화면: https://ads.google.com/aw/overview  (계정 ${fmtCustomerId(CUSTOMER_ID)})`);
 } catch (err) {
