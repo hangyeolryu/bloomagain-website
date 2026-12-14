@@ -37,9 +37,9 @@ export const metadata: Metadata = {
   // 못 해서 여기 둔다. 레이아웃 metadata는 하위로 상속되므로, 색인 대상
   // 페이지는 각자 alternates를 선언해 이 값을 덮어써야 한다(전부 선언해 뒀다).
   alternates: { canonical: "/" },
-  title: "티타 (Tita) — 결이 맞는 친구",
+  title: "티타 (Tita) — 4050·5060 또래 친구·모임",
   description:
-    "45세 이상, 검증된 또래끼리 친구가 되는 앱. 매일 질문으로 결이 맞는 또래를 찾아, 찻자리부터 가볍게. 본인인증·AI 안전망으로 안심.",
+    "45세 이상, 4050·5060 중년이 검증된 또래끼리 친구가 되는 앱. 매일 질문으로 결이 맞는 또래를 찾아, 미술관·찻자리 모임부터 가볍게. 본인인증·AI 안전망으로 안심.",
   // Icon stack — modern browsers prefer SVG; older / OS-native surfaces fall
   // back to fixed-size PNG. iOS home-screen uses the 180×180 apple-touch icon.
   icons: {
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     // images 미지정 — Next가 src/app/opengraph-image.tsx를 1200×630 OG로 자동 사용.
     title: "티타 — 오후 한 잔의 안심 티타임",
     description:
-      "45세 이상, 검증된 또래끼리 친구가 되는 앱. 결이 맞는 또래를 찾아, 찻자리부터 가볍게.",
+      "45세 이상, 4050·5060 중년이 검증된 또래끼리 친구가 되는 앱. 결이 맞는 또래를 찾아, 찻자리부터 가볍게.",
     siteName: "티타",
     locale: "ko_KR",
     type: "website",
@@ -66,8 +66,8 @@ export const metadata: Metadata = {
   twitter: {
     // 큰 가로 카드. 이미지는 opengraph-image.tsx를 공유.
     card: "summary_large_image",
-    title: "티타 (Tita) — 결이 맞는 친구",
-    description: "45세 이상, 검증된 또래끼리 친구가 되는 앱. 데이팅 앱이 아니에요.",
+    title: "티타 (Tita) — 4050·5060 또래 친구·모임",
+    description: "45세 이상, 4050·5060 중년이 검증된 또래끼리 친구가 되는 앱. 데이팅 앱이 아니에요.",
   },
   // 검색엔진 사이트 소유확인.
   //  · 네이버: searchadvisor.naver.com에서 사이트 등록 시 주는 코드를
