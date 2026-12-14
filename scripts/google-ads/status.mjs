@@ -250,9 +250,11 @@ try {
   console.error(`\n실패: ${err.message}`);
   const first = err.failures?.[0]?.errorCode || {};
   if (first.authenticationError === "NOT_ADS_USER") console.error("→ 승인한 구글 계정이 구글 애즈 사용자가 아니다. 구글 애즈에 로그인하는 그 계정으로 auth.mjs 를 다시.");
-  if (first.authorizationError === "DEVELOPER_TOKEN_NOT_APPROVED") console.error("→ 개발자 토큰이 아직 '탐색 액세스'다. 테스트 계정이 아닌 실제 계정은 '기본 액세스' 승인 뒤에 된다 (README 2번).");
+  if (first.authorizationError === "CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION" || first.authorizationError === "ACTION_NOT_PERMITTED" || first.authorizationError === "DEVELOPER_TOKEN_NOT_APPROVED")
+    console.error("→ OAuth 클라이언트를 만든 Cloud 프로젝트의 접근 수준이 아직 Test 다. 실제 계정은 Explorer 이상이어야 한다: https://console.cloud.google.com/google/ads-apis/overview 에서 'Upgrade access level' → Apply (README 3번).");
   if (first.authorizationError === "USER_PERMISSION_DENIED") console.error("→ 이 구글 계정에 고객 ID 접근 권한이 없거나, MCC 를 거쳐야 하면 GOOGLE_ADS_LOGIN_CUSTOMER_ID 가 필요하다.");
-  if (first.authorizationError === "DEVELOPER_TOKEN_PROHIBITED") console.error("→ 개발자 토큰을 만든 MCC 와 OAuth 로 로그인한 계정이 안 맞거나, 토큰이 다른 프로젝트용이다.");
+  if (first.authorizationError === "DEVELOPER_TOKEN_PROHIBITED") console.error("→ 구식 개발자 토큰이 걸린다. .env.local 에서 GOOGLE_ADS_DEVELOPER_TOKEN 을 지울 것 (2026-09 폐지).");
+  if (first.authorizationError === "CUSTOMER_NOT_ENABLED") console.error("→ 광고 계정이 활성 상태가 아니다 (해지·정지). 구글 애즈 화면 확인.");
   if (first.queryError) console.error("→ GAQL 필드 이름이 이 API 버전과 안 맞을 수 있다. GOOGLE_ADS_API_VERSION 을 확인.");
   process.exit(1);
 }

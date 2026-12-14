@@ -1,12 +1,13 @@
 // Google Ads API 공용 헬퍼 — scripts/google-ads/*.mjs 가 같이 쓴다.
 //
 // 환경변수 (.env.local 또는 환경변수. 시크릿 쓰기는 사람이 직접):
-//   GOOGLE_ADS_DEVELOPER_TOKEN    API 센터 개발자 토큰 (관리자 계정 MCC에서 발급)
-//   GOOGLE_ADS_CLIENT_ID          Google Cloud OAuth 데스크톱 클라이언트 ID
+//   GOOGLE_ADS_CLIENT_ID          Google Cloud OAuth 데스크톱 클라이언트 ID. 이 클라이언트를 만든 Cloud 프로젝트의
+//                                 "접근 수준"(Test/Explorer/Basic)이 API 권한을 정한다 (2026-09-09부터. 개발자 토큰 폐지)
 //   GOOGLE_ADS_CLIENT_SECRET      같은 클라이언트의 시크릿
 //   GOOGLE_ADS_REFRESH_TOKEN      auth.mjs 로 받은 리프레시 토큰
 //   GOOGLE_ADS_CUSTOMER_ID        광고 계정 고객 ID (326-035-9650 처럼 하이픈 있어도 된다)
 //   GOOGLE_ADS_LOGIN_CUSTOMER_ID  선택. 관리자 계정(MCC)을 거쳐 들어갈 때 그 MCC의 고객 ID
+//   GOOGLE_ADS_DEVELOPER_TOKEN    선택·구식. 2026-09-09 폐지돼 서버가 무시한다. 있으면 보내긴 하지만 없어도 된다
 //   GOOGLE_ADS_API_VERSION        선택. 기본 v26 (2026-10 출시. 메이저는 1년 뒤 종료되니 그때 올린다)
 //
 // 토큰·시크릿은 헤더/본문으로만 보내고 로그·에러·장부 어디에도 남기지 않는다.
@@ -45,7 +46,7 @@ export const LOGIN_CUSTOMER_ID = digits(env("GOOGLE_ADS_LOGIN_CUSTOMER_ID")) || 
 export const fmtCustomerId = (id) => (digits(id).length === 10 ? digits(id).replace(/(\d{3})(\d{3})(\d{4})/, "$1-$2-$3") : String(id || "-"));
 
 export const HELP_ENV =
-  "GOOGLE_ADS_DEVELOPER_TOKEN · GOOGLE_ADS_CLIENT_ID · GOOGLE_ADS_CLIENT_SECRET · GOOGLE_ADS_REFRESH_TOKEN · GOOGLE_ADS_CUSTOMER_ID 를 .env.local에 넣을 것 — 받는 법은 scripts/google-ads/README.md";
+  "GOOGLE_ADS_CLIENT_ID · GOOGLE_ADS_CLIENT_SECRET · GOOGLE_ADS_REFRESH_TOKEN · GOOGLE_ADS_CUSTOMER_ID 를 .env.local에 넣을 것 — 받는 법은 scripts/google-ads/README.md";
 
 /** OAuth 클라이언트 ID·시크릿만 있는지 (auth.mjs 용). 없으면 빠진 이름을 돌려준다. */
 export function missingClient() {
@@ -59,10 +60,9 @@ export const oauthClient = () => ({ clientId: CLIENT_ID, clientSecret: CLIENT_SE
 /** API를 부르기 전에. 하나라도 없으면 한 줄 안내하고 종료. */
 export function needAuth() {
   const missing = missingClient();
-  if (!DEVELOPER_TOKEN) missing.unshift("GOOGLE_ADS_DEVELOPER_TOKEN");
   if (!REFRESH_TOKEN) missing.push("GOOGLE_ADS_REFRESH_TOKEN");
   if (!CUSTOMER_ID) missing.push("GOOGLE_ADS_CUSTOMER_ID");
-  if (missing.length === 5) { console.error(`구글 애즈 API 설정이 없다 — ${HELP_ENV}`); process.exit(1); }
+  if (missing.length === 4) { console.error(`구글 애즈 API 설정이 없다 — ${HELP_ENV}`); process.exit(1); }
   if (missing.length) { console.error(`${missing.join("·")} 없음 — 나머지는 있다. 받는 법은 scripts/google-ads/README.md`); process.exit(1); }
 }
 
@@ -132,9 +132,9 @@ export async function api(method, path, body) {
   const url = `https://${HOST}/${VERSION}/${path}`;
   const headers = {
     authorization: `Bearer ${await getAccessToken()}`,
-    "developer-token": DEVELOPER_TOKEN,
     "content-type": "application/json",
   };
+  if (DEVELOPER_TOKEN) headers["developer-token"] = DEVELOPER_TOKEN; // 2026-09 폐지. 서버가 무시하지만 있으면 보낸다 (나중 메이저에서 거부되면 .env.local에서 지울 것)
   if (LOGIN_CUSTOMER_ID) headers["login-customer-id"] = LOGIN_CUSTOMER_ID;
   let res;
   try {

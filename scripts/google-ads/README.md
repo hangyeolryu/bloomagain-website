@@ -6,7 +6,7 @@ Claude에서 구글 애즈 현황을 보고 앱 캠페인을 만들기 위한 Go
 
 ```
 scripts/google-ads/
-  lib.mjs          env 읽기, OAuth 액세스 토큰, REST 호출, GAQL searchStream, 시크릿 가리기, micros 환산
+  lib.mjs          env 읽기, OAuth 액세스 토큰, REST 호출, GAQL searchStream, 시크릿 가리기, micros 환산 (개발자 토큰 불필요, 2026-09 폐지)
   auth.mjs         리프레시 토큰 받기 (한 번만. 데스크톱 OAuth 흐름)
   status.mjs       읽기 전용 현황 (계정·결제·캠페인 서빙 상태와 사유·광고·자산 승인·최근 N일 성과)
   create.mjs       스펙 JSON → 예산·캠페인·위치·언어·광고그룹·이미지 자산·앱 광고 생성 (전부 PAUSED, 한 요청)
@@ -27,58 +27,51 @@ scripts/google-ads/
 
 ## 한 번만 하는 준비 (대표가 직접, 순서대로)
 
-구글 애즈 API는 Meta보다 준비물이 많다. 다섯 가지 값이 필요하고, 그중 개발자 토큰은 승인에 하루 이틀 걸린다.
-전부 **구글 애즈에 로그인하는 그 구글 계정**으로 한다. 광고 계정 326-035-9650이 보이는 계정이면 된다(회사용 계정을 따로 만들 필요 없다.
-계정이 하나뿐이면 그걸로, 여럿이면 ads.google.com 오른쪽 위에 뜨는 그 주소로). 관리자 계정·개발자 토큰·Cloud 프로젝트·OAuth 승인을 **같은 계정**으로 해야 서로 맞물린다.
+**2026-09-09부터 절차가 바뀌었다.** 개발자 토큰이 폐지됐고, API 권한은 **OAuth 클라이언트를 만든 Google Cloud 프로젝트의 접근 수준**(Test → Explorer → Basic → Standard)으로 정해진다.
+관리자 계정(MCC)도 필수가 아니다. 구글 애즈 관리자 계정의 "API 센터" 양식은 이제 앱 전환 추적 API 전용이라 **채우지 않는다**.
+필요한 값은 네 개(클라이언트 ID·시크릿, 리프레시 토큰, 고객 ID)이고, 전부 **구글 애즈에 로그인하는 그 구글 계정**으로 한다
+(광고 계정 326-035-9650이 보이는 계정. 회사용 계정을 따로 만들 필요 없다. Cloud 프로젝트·OAuth 승인을 **같은 계정**으로 해야 서로 맞물린다).
 
 API와 별개로, **선결제 잔액 충전과 확인은 구글 애즈 화면(결제 → 요약)에서 대표가 직접** 한다.
 결제 수단(LG U+ 수동 결제)은 이미 등록돼 있다. 잔액이 ₩0이면 아래를 다 해도 광고는 안 나간다. 스크립트는 결제를 건드리지 않는다.
 
-### 1. 관리자 계정(MCC) 만들고 기존 광고 계정 연결
+### 1. Google Cloud 프로젝트 + Google Ads API 사용 설정
 
-개발자 토큰은 일반 광고 계정이 아니라 **관리자 계정**에서만 나온다.
+1. [console.cloud.google.com](https://console.cloud.google.com/) → 프로젝트 새로 만들기. 이름 `tita-google-ads`, 조직은 "No organization"(개인 지메일엔 조직이 없다. 그대로 둔다),
+   결제 계정은 아무거나(Google Ads API 호출은 과금이 없다). 2026-12-14에 만들었다.
+2. [Google Ads API 사용 설정](https://console.cloud.google.com/flows/enableapi?apiid=googleads.googleapis.com) → 프로젝트 고르고 **사용**.
+   이 순간 프로젝트가 **Test 접근 수준**이 된다. Test 는 테스트 계정에만 되고 실제 계정(티타)은 아직 못 부른다.
 
-1. [ads.google.com/home/tools/manager-accounts](https://ads.google.com/home/tools/manager-accounts/) → 관리자 계정 만들기. 이름은 "티타 관리자" 정도.
-   광고 계정이 보이는 구글 계정으로 로그인한 상태여야 한다.
-2. 만들어진 관리자 계정 → 왼쪽 **계정** → **+** → **기존 계정 연결** → 고객 ID `326-035-9650` 입력 → 초대.
-3. 광고 계정 쪽(같은 로그인이면 알림이 온다)에서 **수락**. 관리자 계정 → 계정 목록에 티타 광고 계정이 보이면 된다.
-
-관리자 계정은 2026-12-14에 만들었다: **Tita admin, 고객 ID 185-623-5500**. 이 값이 `GOOGLE_ADS_LOGIN_CUSTOMER_ID`다.
-
-### 2. 개발자 토큰 신청 (`GOOGLE_ADS_DEVELOPER_TOKEN`)
-
-1. 관리자 계정 → **도구 및 설정**(렌치) → **설정** → **API 센터**. 처음 들어가면 회사 정보와 API 용도를 묻는 양식이 나온다.
-   용도는 "자사 광고 계정의 현황 조회와 캠페인 생성 자동화" 식으로 적으면 된다. 약관 동의.
-2. 바로 **개발자 토큰**이 나온다. 단, 처음엔 **탐색 액세스**(test access) 단계라 **테스트 계정에만** 쓸 수 있다.
-   실제 계정(티타)에 쓰려면 같은 화면에서 **기본 액세스**(Basic access) 신청 → 구글 검토 → 메일로 승인. 보통 하루 이틀.
-   신청서에 "자사 계정 1개, 내부 도구, 서드파티 아님"을 분명히 적는다.
-3. 승인 메일이 오면 토큰 값은 그대로다. `.env.local`에 넣는다.
-
-   ```
-   GOOGLE_ADS_DEVELOPER_TOKEN=xxxxxxxxxxxxxxxxxxxxxx
-   ```
-
-기본 액세스 승인 전에 `status.mjs`를 돌리면 `DEVELOPER_TOKEN_NOT_APPROVED`로 막힌다. 기다리는 동안 3·4번은 먼저 해 둘 수 있다.
-
-### 3. Google Cloud에서 OAuth 데스크톱 클라이언트 (`GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`)
+### 2. OAuth 동의 화면 + 데스크톱 클라이언트 (`GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`)
 
 API 호출은 "어느 구글 계정이 허락했는지"를 OAuth로 증명한다. 그 허락을 받을 창구가 OAuth 클라이언트다.
 
-1. [console.cloud.google.com](https://console.cloud.google.com/) → 같은 구글 계정으로 → 프로젝트 새로 만들기 (예: `tita-google-ads`).
-   bloomagain 백엔드가 쓰는 프로젝트를 써도 되지만 광고용은 따로 두는 게 깔끔하다.
-2. **API 및 서비스 → 라이브러리** → "Google Ads API" 검색 → **사용 설정**.
-3. **API 및 서비스 → OAuth 동의 화면** → 사용자 유형 **외부** → 앱 이름 "티타 광고 도구", 지원 이메일, 개발자 이메일만 채우고 저장.
-   범위는 안 넣어도 된다(실행 때 `adwords` 범위를 요청하면 민감 범위 경고 화면이 뜨는데, 내 계정이니 "계속"으로 지나간다).
+1. **API 및 서비스 → OAuth 동의 화면** → 사용자 유형 **외부** → 앱 이름 "티타 광고 도구", 지원 이메일, 개발자 이메일만 채우고 저장.
+   범위는 안 넣어도 된다(실행 때 `adwords` 범위를 요청하면 민감 범위 경고가 뜨는데, 내 계정이니 "계속"으로 지나간다).
    **테스트 사용자**에 그 구글 계정(본인 주소)을 추가한다.
    - 앱이 **테스트** 상태면 리프레시 토큰이 **7일마다 만료**된다. 매주 `auth.mjs`를 다시 돌리기 귀찮으면 동의 화면에서 **앱 게시**(프로덕션)로 바꾼다.
      내부용이라 검증 없이도 "확인되지 않은 앱" 경고만 뜨고 동작한다.
-4. **API 및 서비스 → 사용자 인증 정보 → + 사용자 인증 정보 만들기 → OAuth 클라이언트 ID** → 애플리케이션 유형 **데스크톱 앱** → 이름 아무거나 → 만들기.
+2. **API 및 서비스 → 사용자 인증 정보 → + 사용자 인증 정보 만들기 → OAuth 클라이언트 ID** → 애플리케이션 유형 **데스크톱 앱** → 이름 아무거나 → 만들기.
    나오는 클라이언트 ID(`...apps.googleusercontent.com`)와 클라이언트 보안 비밀을 `.env.local`에.
 
    ```
    GOOGLE_ADS_CLIENT_ID=1234567890-xxxx.apps.googleusercontent.com
    GOOGLE_ADS_CLIENT_SECRET=GOCSPX-xxxx
    ```
+
+### 3. 접근 수준 올리기: Test → Explorer (→ Basic)
+
+실제 계정을 부르려면 **같은 Cloud 프로젝트**의 접근 수준이 Explorer 이상이어야 한다.
+
+1. [Google Ads API 개요 페이지](https://console.cloud.google.com/google/ads-apis/overview) → 위에서 `tita-google-ads` 프로젝트 선택.
+2. **Upgrade access level** 펼치기 → Next access level 이 **Explorer** 인지 보고 → **Apply for access**.
+   용도를 물으면 "자사 광고 계정 1개의 현황 조회와 캠페인 생성 자동화, 내부 도구, 서드파티 아님". 대부분 자동 심사로 금방 된다.
+3. Explorer 면 실제 계정에 **하루 2,880 작업**까지 된다. 이 스크립트 용도(하루 몇 번 `status.mjs`, 가끔 `create.mjs`)엔 충분하다.
+4. 더 올리고 싶으면 같은 자리에서 **Basic**(하루 15,000 작업) 신청. 단 Basic 부터는 **Cloud 프로젝트 브랜드 인증**이 선행 조건이다
+   (개요 페이지에 brand verification 경고가 있으면 그것부터). 인증 뒤 신청은 보통 몇 분 안에 자동 승인. 급하지 않으니 Explorer 로 시작한다.
+
+접근 수준은 프로젝트에 붙는다. 다른 프로젝트에서 OAuth 클라이언트를 새로 만들면 다시 Test 부터다. 그래서 클라이언트는 이 프로젝트 하나에서만 만든다.
+접근 수준 화면이 안 보이면 그 계정이 프로젝트의 **소유자/편집자**인지 [IAM](https://console.cloud.google.com/iam-admin/iam)에서 확인.
 
 ### 4. 리프레시 토큰 받기 (`GOOGLE_ADS_REFRESH_TOKEN`)
 
@@ -98,14 +91,14 @@ node scripts/google-ads/auth.mjs
 
 ```
 GOOGLE_ADS_CUSTOMER_ID=326-035-9650
-GOOGLE_ADS_LOGIN_CUSTOMER_ID=185-623-5500
 ```
 
-관리자 계정을 거쳐야만 접근되는 구조(광고 계정에 직접 사용자로 안 들어가 있는 경우)면 `GOOGLE_ADS_LOGIN_CUSTOMER_ID`에 관리자 계정 고객 ID를 더 넣는다.
-그 계정이 광고 계정에 직접 관리자로 들어가 있으면(지금처럼 바로 로그인해서 보이면) 없어도 된다. 어느 쪽인지 모르겠으면 둘 다 넣어도 해가 없다.
+관리자 계정(MCC)은 이제 필수가 아니다. 2026-12-14에 **Tita admin, 185-623-5500** 을 만들어 두긴 했는데, 광고 계정에 직접 로그인되는 계정이면
+`GOOGLE_ADS_LOGIN_CUSTOMER_ID` 없이도 된다. `USER_PERMISSION_DENIED` 가 나면 그때 관리자 계정에 광고 계정을 연결(계정 → + → 기존 계정 연결 → 326-035-9650)하고
+`GOOGLE_ADS_LOGIN_CUSTOMER_ID=185-623-5500` 을 넣는다.
 고객 ID를 모르면 `node scripts/google-ads/status.mjs --accounts`가 로그인 계정이 볼 수 있는 ID를 전부 보여 준다.
 
-`.env.example`에 여섯 키 이름이 있다. 값은 전부 `.env.local`에만.
+`.env.example`에 키 이름이 있다. 값은 전부 `.env.local`에만. `GOOGLE_ADS_DEVELOPER_TOKEN` 은 폐지됐으니 안 넣어도 된다.
 
 ## 쓰는 법
 
@@ -195,8 +188,9 @@ node scripts/google-ads/create.mjs scripts/google-ads/specs/example.json
 
 ## 자주 막히는 데
 
-- `DEVELOPER_TOKEN_NOT_APPROVED` — 개발자 토큰이 아직 탐색 액세스다. API 센터에서 기본 액세스 신청, 승인 메일 기다리기 (2번).
-- `DEVELOPER_TOKEN_PROHIBITED` — 토큰을 만든 관리자 계정과 OAuth로 로그인한 계정이 안 맞는다. 둘 다 같은 계정(광고 계정이 보이는 그 계정)인지 확인.
+- `CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION` (v24 이하는 `ACTION_NOT_PERMITTED`) — Cloud 프로젝트 접근 수준이 아직 Test 다. 개요 페이지에서 Explorer 신청 (3번).
+- `DEVELOPER_TOKEN_PROHIBITED` / 토큰 관련 오류 — 구식 개발자 토큰이 걸린다. `.env.local`에서 `GOOGLE_ADS_DEVELOPER_TOKEN` 을 지운다.
+- 접근 수준을 올렸는데도 막힌다 — OAuth 클라이언트가 **그 프로젝트** 것인지 확인. 접근 수준은 클라이언트를 만든 프로젝트에 붙는다.
 - `NOT_ADS_USER` — 승인한 구글 계정이 구글 애즈 사용자가 아니다. 다른 구글 계정으로 승인했을 가능성. `auth.mjs`를 구글 애즈에 로그인하는 그 계정으로 다시.
 - `USER_PERMISSION_DENIED` — 그 계정이 고객 ID에 권한이 없거나, 관리자 계정을 거쳐야 한다. `GOOGLE_ADS_LOGIN_CUSTOMER_ID`에 MCC 고객 ID.
 - `invalid_grant` — 리프레시 토큰 만료·철회. OAuth 앱이 "테스트" 상태면 7일마다 만료된다(3번 3항). `auth.mjs` 다시, 또는 앱 게시.
