@@ -1,0 +1,39 @@
+{
+  "_comment": "티타 앱 캠페인 예시 — 안드로이드 설치, 한국, 한국어, 일 8,000원, 설치당 목표 3,500원(Meta 즐길때 캐러셀 $2.3 수준). 광고 계정 통화 KRW 가정 → 스크립트가 micros 로 바꾼다. 전부 PAUSED 로 만들어진다. 앱 캠페인은 연령·성별 타깃이 안 된다(구글이 스토어 정보·소재로 알아서 찾는다). 그래서 '만 45세 이상'을 문구에 직접 쓴다. 제목 30자·설명 90자 이내, 이모지 없이, 소개팅으로 읽히는 말 금지. 이 _comment 외엔 _comment 키를 넣지 말 것.",
+  "currency": "KRW",
+
+  "campaign": {
+    "name": "티타_설치_안드로이드_45플러스_API_2612",
+    "daily_budget": 8000,
+    "target_cpa": 3500,
+    "app_id": "com.bloomagain.bloomagain",
+    "app_store": "GOOGLE_APP_STORE",
+    "goal": "OPTIMIZE_INSTALLS_TARGET_INSTALL_COST",
+    "locations": ["KR"],
+    "languages": ["ko"]
+  },
+
+  "ad_group": {
+    "name": "또래 모임 · 2026-12"
+  },
+
+  "ad": {
+    "headlines": [
+      "만 45세 이상 친구 찾기 앱",
+      "같이 갈 사람부터 찾으세요",
+      "결이 맞는 또래를 찾아드려요",
+      "차 한잔할 또래, 동네에서",
+      "본인인증 뒤 서넛이 모여요"
+    ],
+    "descriptions": [
+      "차 한잔, 나들이, 전시, 여행. 본인인증 뒤 서넛이 모여요.",
+      "소개팅 앱이 아니라 만 45세 이상 또래 모임 앱입니다. 동네에서 가볍게 시작하세요.",
+      "혼자 가기 애매했던 전시와 산책, 결이 맞는 또래와 같이 가요.",
+      "가입은 본인인증 한 번. 취향이 맞는 서넛이 모여 차 한잔부터 시작합니다."
+    ],
+    "images": [
+      "assets/instagram/insight-15/card-1.jpg"
+    ],
+    "youtube_videos": []
+  }
+}
