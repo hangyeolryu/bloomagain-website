@@ -10,7 +10,8 @@ scripts/google-ads/
   auth.mjs         리프레시 토큰 받기 (한 번만. 데스크톱 OAuth 흐름)
   status.mjs       읽기 전용 현황 (계정·결제·캠페인 서빙 상태와 사유·광고·자산 승인·최근 N일 성과)
   create.mjs       스펙 JSON → 예산·캠페인·위치·언어·광고그룹·이미지 자산·앱 광고 생성 (전부 PAUSED, 한 요청)
-  specs/           스펙 파일들. example.json이 기준
+  update-ad.mjs    기존 앱 광고의 제목·설명·이미지·영상을 스펙대로 교체 (--dry-run / --validate / --apply)
+  specs/           스펙 파일들. example.json(생성)·update-2026-12.json(교체)이 기준
   ledger.json      create.mjs가 만든 개체 기록 (스크립트가 쓴다)
 ```
 
@@ -154,6 +155,22 @@ node scripts/google-ads/create.mjs scripts/google-ads/specs/example.json
 
 만들어진 리소스명은 `scripts/google-ads/ledger.json`에 적힌다. 끝나면 구글 애즈 링크를 찍어 주니 거기서
 예산·타깃 CPA·소재 미리보기·정책 검토를 확인하고 직접 켠다. 앱 광고는 켠 뒤 소재 검토에 하루쯤 걸릴 수 있다.
+
+### 돌고 있는 광고의 소재 바꾸기
+
+새 캠페인을 만들면 학습이 처음부터라, 소재만 바꿀 땐 같은 광고를 고치는 게 낫다. `update-ad.mjs`가 그 일을 한다.
+스펙에 적은 제목·설명·이미지·영상 목록이 **최종 목록**이 된다(안 적은 기존 자산은 광고에서 빠진다).
+`"asset:기존자산ID"`는 그대로 두는 것, 파일 경로나 유튜브 영상 ID는 새로 올리는 것. 자산 ID는 `status.mjs`의 광고 자산 표에 있다.
+
+```bash
+node scripts/google-ads/update-ad.mjs --validate scripts/google-ads/specs/update-2026-12.json
+```
+
+지금 광고와 비교해 무엇이 빠지고 들어가는지 보여 주고 구글에 검증만 시킨다. 괜찮으면 `--apply`. 광고가 켜져 있으면 바로 바뀌고,
+새 자산은 정책 검토(보통 하루 안)를 거친다. 바꾼 내용은 `ledger.json`에 `type: "update_ad"`로 남는다.
+
+2026-12 교체안(`specs/update-2026-12.json`): 9월 자산 성과를 보고 노출이 거의 없던 "매주 이런 자리" 이미지 3장을 사진 깔린
+"이제 또래끼리 만나요" 3장(`assets/ads/google-2026-12/`, `scripts/cards/gen-google-ads-2026-12.cjs`로 렌더)으로, 제목 2개를 바꿨다.
 
 ### 스펙 파일 쓰는 법
 
