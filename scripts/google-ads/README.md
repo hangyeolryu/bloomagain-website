@@ -43,7 +43,7 @@ API와 별개로, **선결제 잔액 충전과 확인은 구글 애즈 화면(�
 2. 만들어진 관리자 계정 → 왼쪽 **계정** → **+** → **기존 계정 연결** → 고객 ID `326-035-9650` 입력 → 초대.
 3. 광고 계정 쪽(같은 로그인이면 알림이 온다)에서 **수락**. 관리자 계정 → 계정 목록에 티타 광고 계정이 보이면 된다.
 
-관리자 계정의 고객 ID(화면 오른쪽 위, 역시 xxx-xxx-xxxx)도 적어 둔다. 나중에 `GOOGLE_ADS_LOGIN_CUSTOMER_ID`에 쓸 수 있다.
+관리자 계정은 2026-12-14에 만들었다: **Tita admin, 고객 ID 185-623-5500**. 이 값이 `GOOGLE_ADS_LOGIN_CUSTOMER_ID`다.
 
 ### 2. 개발자 토큰 신청 (`GOOGLE_ADS_DEVELOPER_TOKEN`)
 
@@ -98,6 +98,7 @@ node scripts/google-ads/auth.mjs
 
 ```
 GOOGLE_ADS_CUSTOMER_ID=326-035-9650
+GOOGLE_ADS_LOGIN_CUSTOMER_ID=185-623-5500
 ```
 
 관리자 계정을 거쳐야만 접근되는 구조(광고 계정에 직접 사용자로 안 들어가 있는 경우)면 `GOOGLE_ADS_LOGIN_CUSTOMER_ID`에 관리자 계정 고객 ID를 더 넣는다.
