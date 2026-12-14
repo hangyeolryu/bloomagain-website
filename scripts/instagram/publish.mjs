@@ -331,7 +331,17 @@ async function publishSet(set) {
     creationId = r.id;
     await waitReady(creationId, "캐러셀");
   }
-  const pub = await api("POST", `${USER_ID}/media_publish`, { creation_id: creationId });
+  // FINISHED 뒤에도 media_publish가 9007/2207027(Media ID is not available)로 한 번씩 튕긴다
+  // (2026-12-12 토요일 세트가 이걸로 실패). 잠깐 두고 다시 부른다.
+  let pub;
+  for (let k = 0; ; k++) {
+    try { pub = await api("POST", `${USER_ID}/media_publish`, { creation_id: creationId }); break; }
+    catch (e) {
+      if (k >= 5 || !/9007|2207027|not available/i.test(e.message)) throw e;
+      console.log(`  media_publish 아직 안 됨 — ${15 * (k + 1)}초 뒤 다시 (${k + 1}/5)`);
+      await new Promise((r) => setTimeout(r, 15000 * (k + 1)));
+    }
+  }
   const media = await api("GET", pub.id, { fields: "permalink,timestamp" });
   return { media_id: pub.id, permalink: media.permalink, published_at: media.timestamp };
 }
@@ -398,6 +408,15 @@ try {
   if (flag("ig-exchange-code")) { await igExchangeCode(opt("ig-exchange-code")); process.exit(0); }
   if (flag("exchange-code")) { await exchangeCode(opt("exchange-code")); process.exit(0); }
 
+  // 목요일 자동 채움을 하루 여러 번 깨우므로, 그 접두어 세트가 최근 3일 안에 이미 올라갔으면 0으로 끝낸다(=올렸음).
+  if (flag("posted-this-week")) {
+    const prefix = opt("posted-this-week");
+    const ledger = await readLedger();
+    const since = Date.now() - 3 * 86400 * 1000;
+    const hit = Object.entries(ledger).some(([k, v]) => k.startsWith(prefix) && !k.includes("#") && Date.parse(v.published_at) >= since);
+    console.log(hit ? `${prefix}: 최근 3일 안에 올라감` : `${prefix}: 최근 3일 안에 없음`);
+    process.exit(hit ? 0 : 1);
+  }
   if (flag("story")) { await publishStory(opt("story")); process.exit(0); }
   if (flag("reel")) { await publishReel(opt("reel")); process.exit(0); }
 
