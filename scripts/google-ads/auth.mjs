@@ -7,7 +7,7 @@
 //
 // 필요: .env.local 에 GOOGLE_ADS_CLIENT_ID, GOOGLE_ADS_CLIENT_SECRET (Google Cloud 콘솔 → OAuth 클라이언트 → 데스크톱 앱).
 // 결과 리프레시 토큰은 화면에만 보여 준다. 파일에 안 쓰고 로그에도 안 남긴다. .env.local 에 넣는 건 대표가 직접.
-// 승인할 때 **회사(티타) 구글 계정**으로 로그인할 것 — 광고 계정이 그쪽에 있다.
+// 승인할 때 **구글 애즈에 로그인하는 그 구글 계정**(광고 계정 326-035-9650 이 보이는 계정)으로 할 것. 다른 계정으로 승인하면 NOT_ADS_USER 로 막힌다.
 import { createServer } from "node:http";
 import { createInterface } from "node:readline/promises";
 import { randomBytes } from "node:crypto";
@@ -59,7 +59,7 @@ for (const [k, v] of Object.entries({
   access_type: "offline", prompt: "consent", include_granted_scopes: "true", state,
 })) authUrl.searchParams.set(k, v);
 
-console.log(`아래 주소를 브라우저에서 열고, 회사(티타) 구글 계정으로 승인하세요.\n`);
+console.log(`아래 주소를 브라우저에서 열고, 구글 애즈에 로그인하는 그 구글 계정(광고 계정이 보이는 계정)으로 승인하세요.\n`);
 console.log(authUrl.toString());
 console.log();
 

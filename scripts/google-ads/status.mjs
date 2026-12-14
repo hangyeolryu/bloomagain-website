@@ -249,7 +249,7 @@ try {
 } catch (err) {
   console.error(`\n실패: ${err.message}`);
   const first = err.failures?.[0]?.errorCode || {};
-  if (first.authenticationError === "NOT_ADS_USER") console.error("→ 승인한 구글 계정이 구글 애즈 사용자가 아니다. 회사(티타) 계정으로 auth.mjs 를 다시.");
+  if (first.authenticationError === "NOT_ADS_USER") console.error("→ 승인한 구글 계정이 구글 애즈 사용자가 아니다. 구글 애즈에 로그인하는 그 계정으로 auth.mjs 를 다시.");
   if (first.authorizationError === "DEVELOPER_TOKEN_NOT_APPROVED") console.error("→ 개발자 토큰이 아직 '탐색 액세스'다. 테스트 계정이 아닌 실제 계정은 '기본 액세스' 승인 뒤에 된다 (README 2번).");
   if (first.authorizationError === "USER_PERMISSION_DENIED") console.error("→ 이 구글 계정에 고객 ID 접근 권한이 없거나, MCC 를 거쳐야 하면 GOOGLE_ADS_LOGIN_CUSTOMER_ID 가 필요하다.");
   if (first.authorizationError === "DEVELOPER_TOKEN_PROHIBITED") console.error("→ 개발자 토큰을 만든 MCC 와 OAuth 로 로그인한 계정이 안 맞거나, 토큰이 다른 프로젝트용이다.");
