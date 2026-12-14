@@ -79,7 +79,7 @@ export default function Home() {
             className="text-base sm:text-lg leading-relaxed mb-2"
             style={{ color: TITA.sage }}
           >
-            45세 이상, 검증된 또래끼리 친구가 되는 앱.
+            45세 이상, 검증된 4050·5060 또래끼리 친구가 되는 앱.
             <br />
             본인인증·AI 안전망으로 지켜드려요.
           </p>
@@ -327,7 +327,7 @@ export default function Home() {
         </Section>
 
         {/* ── 이런 분들께 (페르소나) ─────────────────────────── */}
-        <Section icon={Users} tag="이런 분들께" title="이런 분이라면, 티타가 반가울 거예요">
+        <Section icon={Users} tag="이런 분들께" title="4050·5060, 이런 분이라면 티타가 반가울 거예요">
           <div>
             {[
               {
