@@ -172,6 +172,10 @@ node scripts/google-ads/update-ad.mjs --validate scripts/google-ads/specs/update
 2026-12 교체안(`specs/update-2026-12.json`): 9월 자산 성과를 보고 노출이 거의 없던 "매주 이런 자리" 이미지 3장을 사진 깔린
 "이제 또래끼리 만나요" 3장(`assets/ads/google-2026-12/`, `scripts/cards/gen-google-ads-2026-12.cjs`로 렌더)으로, 제목 2개를 바꿨다.
 
+2026-12-15 영상 추가안(`specs/update-2026-12-video.json`): 모델이 직접 말하는 영상 4개(15초 세로·가로, 6초 범퍼 세로·가로)를
+티타 채널에 일부공개로 올리고 그 ID를 더했다. 9월 영상 4개는 그대로. 12-14에 올린 D세트 이미지 3장은 이제 `asset:` ID로 적는다
+(경로로 다시 적으면 같은 그림이 또 올라간다). 기획·영상 ID 표는 `assets/ads/google-video-2026-12/PLAN.md`.
+
 ### 스펙 파일 쓰는 법
 
 `specs/example.json`을 복사해서 이름·문구·이미지를 바꾸는 게 제일 빠르다.
