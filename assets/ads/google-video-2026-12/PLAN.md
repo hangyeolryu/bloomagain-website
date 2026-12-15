@@ -101,9 +101,12 @@
 - 합성: `scripts/cards/gen-google-ad-video-2026-12.cjs`. 이 맥의 ffmpeg에는 drawtext가 없어 글자는 전부 헤드리스 크롬 PNG로 그려 overlay.
   세로판은 카페 배경이 밝아 자막을 크림 상자 위 딥그린 글자로 넣었다. 범퍼는 엔드카드 길이를 줄여 정확히 6.00초.
   ffmpeg 9에서 루프 PNG + overlay + xfade/concat을 한 그래프에 넣으면 끝에서 멈춰 서는 일이 반복돼, 본편·엔드카드·합치기 세 번으로 나눠 돌린다.
-- 결과물: `instream-15s-9x16.mp4`, `instream-15s-16x9.mp4`(각 18.08초), `bumper-6s-9x16.mp4`, `bumper-6s-16x9.mp4`(각 6.00초).
+- 입 모양: 대표 "말할 때 입이 안 움직여?" → creatify에 입 또렷 지시로 2차(움직임 +18%, 체감은 작음) → heygen-avatar6로 같은 컷·소리 시험 →
+  입 벌림·표정·고개 움직임이 분명히 커서 **heygen 채택**(1072×1920 25fps, 15.72초, 1회 약 $0.9). creatify는 지시로는 더 안 커진다.
+- 결과물(heygen판): `instream-15s-9x16.mp4`, `instream-15s-16x9.mp4`(각 17.92초), `bumper-6s-9x16.mp4`, `bumper-6s-16x9.mp4`(각 6.00초).
+  creatify판 네 파일은 같은 폴더의 `creatify판_보류/`에.
   인물이 나오는 파일(결과물·원본 말하는 영상·정면 컷·비교 이미지)과 내레이션 mp3는 저장소에 넣지 않고
   `~/Downloads/티타_유튜브광고/영상소재_2026-12/`에 뒀다. 저장소에는 기획·스크립트만.
 - 다음 손: 유튜브에 일부공개로 올린 뒤 영상 ID를 `scripts/google-ads/update-ad.mjs`로 광고 824125214770에 붙인다. 그 전까지 광고는 PAUSED 그대로.
-- ElevenLabs 플로우: GY1YFr4z5rh9zMFQ8CKM. 지출(정가): 음성 $0.02, 이미지 14장 약 $2.4, 영상 2개 약 $3.5 — 50% 할인 적용 시 그 절반쯤.
+- ElevenLabs 플로우: GY1YFr4z5rh9zMFQ8CKM. 지출(정가): 음성 $0.02, 이미지 14장 약 $2.4, 영상 4개(creatify 3·heygen 1) 약 $6.1 — 50% 할인 적용 시 그 절반쯤.
 - 크레딧 주의: 앤트로픽 크레딧으로는 이미지·영상·음성을 못 만든다. 미디어 생성은 전부 ElevenLabs 워크스페이스 크레딧.
