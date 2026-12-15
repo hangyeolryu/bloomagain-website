@@ -123,8 +123,7 @@
   | bumper-6s-9x16.mp4 | 또래 셋넷이 차 한 잔, 티타 (세로 6초) | dE8MypvCZFI |
   | bumper-6s-16x9.mp4 | 또래 셋넷이 차 한 잔, 티타 (가로 6초) | iSZFUw03sEs |
 - 광고에 붙이기: 스펙 `scripts/google-ads/specs/update-2026-12-video.json`(9월 영상 4개 + 새 영상 4개, 제목·설명·이미지는 12-14 상태 그대로).
-  `--validate`는 통과(영상 4→8, 나머지 변화 없음). `--apply`는 자동 모드 분류기가 막아서 대표가 직접 돌린다:
-  `node scripts/google-ads/update-ad.mjs --apply scripts/google-ads/specs/update-2026-12-video.json`
-  참고: 광고·캠페인 상태는 ENABLED다(지출 0은 선결제 잔액 때문). 반영하면 새 영상은 정책 검토(보통 하루 안) 뒤 바로 나간다.
+  `--validate` 통과(영상 4→8, 나머지 변화 없음) 뒤 `--apply`는 대표가 직접 돌려 2026-12-15 반영됐다(`ledger.json` 마지막 항목, 새 영상 자산 4개).
+  광고·캠페인 상태는 ENABLED(지출 0은 선결제 잔액 때문). 새 영상은 정책 검토(보통 하루 안)를 거쳐 잔액이 들어오면 바로 나간다. 확인: `node scripts/google-ads/status.mjs`.
 - ElevenLabs 플로우: GY1YFr4z5rh9zMFQ8CKM. 지출(정가): 음성 $0.02, 이미지 14장 약 $2.4, 영상 4개(creatify 3·heygen 1) 약 $6.1 — 50% 할인 적용 시 그 절반쯤.
 - 크레딧 주의: 앤트로픽 크레딧으로는 이미지·영상·음성을 못 만든다. 미디어 생성은 전부 ElevenLabs 워크스페이스 크레딧.
