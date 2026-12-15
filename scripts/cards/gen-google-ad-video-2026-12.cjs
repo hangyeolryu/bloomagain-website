@@ -20,6 +20,10 @@ const FONT = 'file://' + path.join(__dirname, 'fonts/GowunDodum-Regular.woff2');
 // 로고: 대표가 준 원형 로고(어두운 바탕·탄색 글자). 딥그린 위에는 바탕을 뺀 투명판, 밝은 영상 위에는 원래 바탕을 둥글게 잘라 배지로.
 const LOGO = 'file://' + path.join(__dirname, 'assets/tita-logo-circle.png');
 const LOGO_T = 'file://' + path.join(__dirname, 'assets/tita-logo-circle-transparent.png');
+// QR(대표 지시 2026-12-16): TV·컴퓨터로 보는 가로판(16:9)에만 넣는다 — 거기선 버튼을 못 누르니 폰 카메라로 찍게.
+// 폰으로 보는 세로판은 링크를 바로 누를 수 있어 QR 없이 그대로. tita-app.com/download?src=yt 는 OS를 보고 스토어로 보낸다.
+// segno로 만든 딥그린/크림 QR(버전 3, 37칸). 가로판은 본편 내내 왼쪽 패널 아래에 작게 + 엔드카드에 크게, 엔드카드는 찍을 시간을 주려고 길게.
+const QR = 'file://' + path.join(__dirname, 'assets/qr-download-yt.png');
 const FFMPEG = process.env.FFMPEG || '/opt/homebrew/bin/ffmpeg';
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'gad-video-'));
 
@@ -54,6 +58,7 @@ const CAPTIONS = [
 const TAIL = process.env.TAIL || null;
 const END_SEC = 2.2;     // 엔드카드(마무리 컷 없을 때)
 const END_SEC_TAIL = 3.2; // 마무리 컷 뒤 엔드카드: 폰이 올라오는 시간이 필요하다
+const END_SEC_QR = 5.0, END_SEC_TAIL_QR = 6.0; // 가로판(QR 있음): 찍을 시간을 준다
 const DIP = 0.18;         // 본편 → 마무리 컷 사이 짧은 암전
 const TAIL_HOLD = 0.6;    // 마무리 컷 끝 프레임을 붙드는 시간(말 끝나고 미소)
 const TAIL_CAPTION = { from: 0, to: 99, lines: ['우리 티타에서 만날까요?'], big: true };
@@ -106,8 +111,11 @@ function brandPng(landscape) {
   const W = landscape ? 1920 : 1080, H = landscape ? 1080 : 1920;
   const html = landscape
     ? `<!doctype html><html><head><meta charset="utf-8"><style>${base(W, H)}
-img{position:absolute;left:84px;top:64px;width:250px;height:250px}
-</style></head><body><div class="s"><img src="${LOGO_T}"></div></body></html>`
+img.lg{position:absolute;left:84px;top:64px;width:250px;height:250px}
+.q{position:absolute;left:96px;bottom:64px;width:236px;padding:14px 14px 10px;border-radius:22px;background:${CREAM};text-align:center}
+.q img{display:block;width:208px;height:208px}
+.q div{margin-top:6px;font-size:24px;color:${FOREST};-webkit-text-stroke:.4px ${FOREST};letter-spacing:-.01em}
+</style></head><body><div class="s"><img class="lg" src="${LOGO_T}"><div class="q"><img src="${QR}"><div>QR로 앱 받기</div></div></div></body></html>`
     : `<!doctype html><html><head><meta charset="utf-8"><style>${base(W, H)}
 img{position:absolute;left:56px;top:260px;width:150px;height:150px;border-radius:50%;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 </style></head><body><div class="s"><img src="${LOGO}"></div></body></html>`;
@@ -125,16 +133,23 @@ function endPng(landscape) {
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>${base(W, H)}
 .s{background:${FOREST}}
 .box{position:absolute;${box}}
-.logo{width:${landscape ? 230 : 240}px;height:${landscape ? 230 : 240}px;margin-bottom:${landscape ? 30 : 30}px}
+.logo{width:${landscape ? 200 : 240}px;height:${landscape ? 200 : 240}px;margin-bottom:${landscape ? 26 : 30}px}
+.row{display:flex;align-items:center;gap:40px}
+.q{display:inline-block;padding:${landscape ? '16px 16px 10px' : '18px 18px 12px'};border-radius:26px;background:${CREAM};text-align:center}
+.q img{display:block;width:${landscape ? 250 : 320}px;height:${landscape ? 250 : 320}px}
+.q div{margin-top:6px;font-size:${landscape ? 26 : 30}px;color:${FOREST};-webkit-text-stroke:.4px ${FOREST}}
+.hint{font-size:${landscape ? 30 : 34}px;color:${SAGE};-webkit-text-stroke:.3px ${SAGE};margin-top:${landscape ? 0 : 22}px;line-height:1.4}
 .t{font-size:${landscape ? 76 : 76}px;color:${CREAM};letter-spacing:-.01em;-webkit-text-stroke:1px ${CREAM};margin-bottom:${landscape ? 18 : 18}px;line-height:1.3}
-.d{font-size:${landscape ? 40 : 42}px;color:${SAGE};-webkit-text-stroke:.4px ${SAGE};margin-bottom:${landscape ? 52 : 48}px}
+.d{font-size:${landscape ? 40 : 42}px;color:${SAGE};-webkit-text-stroke:.4px ${SAGE};margin-bottom:${landscape ? 40 : 48}px}
 .btn{padding:${landscape ? '26px 72px' : '28px 80px'};border-radius:999px;background:${TERRA_LIT};color:${FOREST};font-size:${landscape ? 46 : 48}px;-webkit-text-stroke:.8px ${FOREST}}
 .f{${landscape ? 'position:absolute;left:96px;width:1000px;text-align:left;bottom:56px' : 'margin-top:40px;text-align:center'};font-size:28px;color:${SAGE_DIM};-webkit-text-stroke:.3px ${SAGE_DIM}}
 </style></head><body><div class="s"><div class="box">
 <img class="logo" src="${LOGO_T}">
 <div class="t">우리 티타에서 만날까요?</div>
 <div class="d">만 45세 이상 친구 찾기</div>
-<div class="btn">지금 받기</div>
+${landscape
+  ? `<div class="row"><div class="q"><img src="${QR}"><div>QR로 앱 받기</div></div><div class="hint">휴대폰 카메라로<br>QR을 비추면<br>바로 받아져요</div></div>`
+  : `<div class="btn">지금 받기</div>`}
 ${landscape ? '</div>' : ''}<div class="f">만 45세 이상 · 본인인증 · 셋넷이 함께</div>${landscape ? '' : '</div>'}</div></body></html>`;
   return render(html, W, H, path.join(TMP, `end-${landscape ? 'l' : 'v'}.png`));
 }
@@ -167,7 +182,7 @@ function build({ landscape, bumper }) {
   const tailLen = tail ? tailSrc + TAIL_HOLD : 0;
   // 범퍼는 딱 6.00초여야 한다(구글 범퍼 규격). 엔드카드 길이를 거기에 맞춘다.
   // xfade는 ffmpeg 9에서 끝 지점에서 멈춰 서는 일이 있어(루프 PNG 입력과 같이 쓸 때), 페이드아웃+페이드인+concat으로 잇는다.
-  const endSec = bumper ? 6.0 - clipLen : (tail ? END_SEC_TAIL : END_SEC);
+  const endSec = bumper ? 6.0 - clipLen : (tail ? (landscape ? END_SEC_TAIL_QR : END_SEC_TAIL) : (landscape ? END_SEC_QR : END_SEC));
   const total = clipLen + tailLen + endSec;
   const caps = CAPTIONS.filter((c) => c.from < clipLen - 0.2);
   const capFiles = caps.map((c, i) => captionPng(c, i, landscape));
