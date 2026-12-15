@@ -91,5 +91,33 @@
       "dE8MypvCZFI",
       "iSZFUw03sEs"
     ]
+  },
+  {
+    "created_at": "2026-12-15T15:41:27.003Z",
+    "type": "set_goal",
+    "spec": "goal-2026-12.json",
+    "customer_id": "326-035-9650",
+    "campaign_id": "24240947416",
+    "campaign": "티타_설치_안드로이드_45플러스_2609",
+    "goal_type": {
+      "from": "OPTIMIZE_INSTALLS_TARGET_INSTALL_COST",
+      "to": "OPTIMIZE_IN_APP_CONVERSIONS_TARGET_CONVERSION_COST"
+    },
+    "target_cpa_krw": {
+      "from": 1200,
+      "to": 5000
+    },
+    "conversion_actions": {
+      "from": [
+        "customers/3260359650/conversionActions/7753276784"
+      ],
+      "to": [
+        {
+          "id": "7946448190",
+          "status": "ENABLED",
+          "category": "SIGNUP"
+        }
+      ]
+    }
   }
 ]

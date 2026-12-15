@@ -11,6 +11,7 @@ scripts/google-ads/
   status.mjs       읽기 전용 현황 (계정·결제·캠페인 서빙 상태와 사유·광고·자산 승인·최근 N일 성과)
   create.mjs       스펙 JSON → 예산·캠페인·위치·언어·광고그룹·이미지 자산·앱 광고 생성 (전부 PAUSED, 한 요청)
   update-ad.mjs    기존 앱 광고의 제목·설명·이미지·영상을 스펙대로 교체 (--dry-run / --validate / --apply)
+  set-goal.mjs     앱 캠페인의 입찰 목표(설치 ↔ 앱 안 행동)·최적화 전환 액션·목표 단가 변경 (--dry-run / --validate / --apply)
   specs/           스펙 파일들. example.json(생성)·update-2026-12.json(교체)이 기준
   ledger.json      create.mjs가 만든 개체 기록 (스크립트가 쓴다)
 ```
@@ -175,6 +176,27 @@ node scripts/google-ads/update-ad.mjs --validate scripts/google-ads/specs/update
 2026-12-15 영상 추가안(`specs/update-2026-12-video.json`): 모델이 직접 말하는 영상 4개(15초 세로·가로, 6초 범퍼 세로·가로)를
 티타 채널에 일부공개로 올리고 그 ID를 더했다. 9월 영상 4개는 그대로. 12-14에 올린 D세트 이미지 3장은 이제 `asset:` ID로 적는다
 (경로로 다시 적으면 같은 그림이 또 올라간다). 기획·영상 ID 표는 `assets/ads/google-video-2026-12/PLAN.md`.
+
+## 전환 목표를 설치에서 본인인증 완료로 (2026-12-16)
+
+12-15 하루 돌린 결과 설치 19건(설치당 1,078원)이 났는데, 앱 쪽 가입·인증과 날짜로 맞춰 보니 인증 회원은 거의 늘지 않았다
+(그날 인증한 5명은 유입경로를 전부 인스타·기타로 답했다). 설치만 사면 45세 미만이 깔고 인증에서 걸러지는 돈이 되므로,
+캠페인이 최적화할 전환을 **앱 안 `verification_completed`(본인인증 완료)**로 바꿨다. `set-goal.mjs`가 그 일을 한다.
+
+순서는 이렇다. 파이어베이스에서 들어오는 전환 액션은 API로 못 만든다(`CREATION_NOT_SUPPORTED`). 대신
+1. GA4(속성 bloomagain-korea) 관리 → 이벤트에서 `verification_completed`에 별표(주요 이벤트)를 켠다. 몇 분 안에 구글 애즈에
+   전환 액션으로 자동 들어오는데 상태가 HIDDEN이다.
+2. `specs/goal-2026-12.json`으로 그 액션을 ENABLED·SIGNUP으로 올리고, 캠페인 24240947416의 입찰 목표를
+   `OPTIMIZE_IN_APP_CONVERSIONS_TARGET_CONVERSION_COST`, 최적화 전환을 그 액션 하나, 목표 단가를 5,000원으로 바꿨다.
+
+```bash
+node scripts/google-ads/set-goal.mjs --validate scripts/google-ads/specs/goal-2026-12.json
+```
+
+목표 단가 5,000원은 설치 1,078원 × (설치 3건당 가입 1, 가입 2명당 인증 1)에서 잡은 출발값이다. 일 예산 1만 원은 안 건드렸는데,
+구글은 앱 캠페인에 목표 단가의 10배(5만 원)를 권하고 모자라면 노출을 아낀다. 예산은 대표가 화면에서 정한다.
+바꾼 뒤 학습이 다시 시작되니 1~2주는 성과를 판단하지 않는다. `onboarding_completed`(인증 뒤 약관 동의까지)도 이미 전환 액션으로
+들어와 있어, 인증 전환이 너무 적으면 둘을 같이 넣는 선택지가 있다. 기록은 `ledger.json`의 `type: "set_goal"`.
 
 ### 스펙 파일 쓰는 법
 

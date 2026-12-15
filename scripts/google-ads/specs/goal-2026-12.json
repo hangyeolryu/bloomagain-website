@@ -1,0 +1,9 @@
+{
+  "_comment": "2026-12-16 전환 목표 변경 — 앱 캠페인의 입찰 목표를 '설치'에서 '앱 안 본인인증 완료(verification_completed)'로 바꾼다. 12-15 대조 결과 설치 19건 중 인증 회원은 거의 안 나왔다. 전환 액션 7946448190은 GA4에서 verification_completed를 주요 이벤트로 켜자 애즈로 자동 들어온 것(HIDDEN 상태)이라 여기서 ENABLED·SIGNUP으로 올린다. 목표 인증 단가 5,000원은 설치 단가 1,078원 × (설치 3건당 가입 1, 가입 2명당 인증 1)에서 잡은 출발값. 예산은 안 건드린다(구글은 tCPA의 10배를 권하니 대표가 화면에서 판단). 이 _comment 외엔 _comment 키를 넣지 말 것.",
+  "campaign_id": "24240947416",
+  "goal_type": "OPTIMIZE_IN_APP_CONVERSIONS_TARGET_CONVERSION_COST",
+  "target_cpa_krw": 5000,
+  "conversion_actions": [
+    { "id": "7946448190", "status": "ENABLED", "category": "SIGNUP" }
+  ]
+}
