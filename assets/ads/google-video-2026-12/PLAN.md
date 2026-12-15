@@ -133,6 +133,6 @@
   QR 전 가로판은 `QR전_가로판_보류/`에.
 - QR판 유튜브 업로드·광고 교체 (2026-12-16): 가로 15초 QR판 `5r30Ko8NMuM`, 가로 범퍼 QR판 `6Gxemzdp_fE` (둘 다 일부공개, 어린이용 아님).
   `specs/update-2026-12-video-qr.json`으로 광고 824125214770에서 y_2A3SKjHAI → 5r30Ko8NMuM, iSZFUw03sEs → 6Gxemzdp_fE 교체 반영 (새 자산 448890022414, 448890027571).
-  QR 전 가로 두 편(y_2A3SKjHAI, iSZFUw03sEs)은 광고에서 빠졌고 유튜브엔 일부공개로 남겨 뒀다 — 새 자산이 검토를 통과하면 비공개로 돌려도 된다.
+  QR 전 가로 두 편(y_2A3SKjHAI, iSZFUw03sEs)은 광고에서 빠졌고, 새 자산 둘이 검토를 통과(APPROVED)한 뒤 유튜브에서 비공개로 돌렸다(12-16). 같은 날 일 예산 10,000→15,000원(scripts/google-ads/README.md).
 - ElevenLabs 플로우: GY1YFr4z5rh9zMFQ8CKM. 지출(정가): 음성 $0.02, 이미지 14장 약 $2.4, 영상 4개(creatify 3·heygen 1) 약 $6.1 — 50% 할인 적용 시 그 절반쯤.
 - 크레딧 주의: 앤트로픽 크레딧으로는 이미지·영상·음성을 못 만든다. 미디어 생성은 전부 ElevenLabs 워크스페이스 크레딧.
