@@ -33,6 +33,17 @@ for i in 1 2 3 4 5 6 7; do cp ig_card$i.jpg  ../../assets/instagram/insight-14/c
 rm -f _*.html *_card*.png *_card*.jpg
 ```
 
+## 광고 영상 합성 (2026-12)
+
+```bash
+node scripts/cards/gen-google-ad-video-2026-12.cjs <말하는영상.mp4> [출력폴더]
+```
+
+ElevenLabs가 만든 말하는 영상(세로, 내레이션 포함) 하나를 받아 자막·칩·엔드카드를 PNG로 그려 ffmpeg로 얹고,
+9월 배경 패드(`~/Downloads/티타_유튜브광고/소리/bed_15s.wav`, 없으면 `BED15=`로 지정)를 깔아
+`instream-15s`·`bumper-6s` × `9x16`·`16x9` 네 파일을 낸다. 이 맥의 ffmpeg에는 drawtext가 없어 글자는 전부 크롬 PNG다.
+자막 타이밍은 `CAPTIONS` 배열(ElevenLabs words[] 기준). 기획과 진행 기록은 `assets/ads/google-video-2026-12/PLAN.md`.
+
 ## 새 세트 만들 때
 
 아래쪽 `cards` 배열만 갈아끼우면 된다.
