@@ -12,6 +12,7 @@ scripts/google-ads/
   create.mjs       스펙 JSON → 예산·캠페인·위치·언어·광고그룹·이미지 자산·앱 광고 생성 (전부 PAUSED, 한 요청)
   update-ad.mjs    기존 앱 광고의 제목·설명·이미지·영상을 스펙대로 교체 (--dry-run / --validate / --apply)
   set-goal.mjs     앱 캠페인의 입찰 목표(설치 ↔ 앱 안 행동)·최적화 전환 액션·목표 단가 변경 (--dry-run / --validate / --apply)
+  - `set-budget.mjs` — 캠페인 일 예산만 바꾼다 (`--dry-run|--validate|--apply <캠페인ID> <원/일>`). 공유 예산이면 거절.
   specs/           스펙 파일들. example.json(생성)·update-2026-12.json(교체)이 기준
   ledger.json      create.mjs가 만든 개체 기록 (스크립트가 쓴다)
 ```
@@ -249,3 +250,11 @@ node scripts/google-ads/set-goal.mjs --validate scripts/google-ads/specs/goal-20
   버전·종료일은 [sunset dates](https://developers.google.com/google-ads/api/docs/sunset-dates).
 - 이미지 거절(`IMAGE_... ` 오류) — 크기·비율·용량(5MB). 1200×1200 JPEG이 제일 무난.
 - Windsor.ai 커넥터는 읽기만 되고 무료 플랜이라 최근 30일만 보인다. 서빙 상태 사유·승인 상태는 거기 안 나오니 이 스크립트로 본다.
+
+## 일 예산 10,000 → 15,000원 (2026-12-16)
+
+12-15 하루치를 보니 아침 7시에 시작해 오후 2시에 예산이 바닥났고 그 뒤로 노출이 없었다. 예산이 병목이라 효율이 아니라 양이 잘리는 상태.
+본인인증 완료로 최적화하려면 그 신호가 주당 10건쯤은 쌓여야 학습이 되는데, 하루 설치 7건으론 모자란다. 그래서 `set-budget.mjs --apply 24240947416 15000`.
+목표 단가 1,500원의 10배라 진단 경고도 사라진다. 하루 최대 30,000원, 한 달 최대 약 456,000원. 2주 뒤 인증 전환 수를 보고 다시 정한다.
+
+학습 중에는 소재·목표·단가를 또 건드리지 않는다 — 바꿀 때마다 학습이 처음부터다. 확인할 것: `status.mjs` 전환 액션별 표에 verification_completed 줄이 생기는지, 하루 지출이 15,000원 근처까지 가는지.

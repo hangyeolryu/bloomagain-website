@@ -192,5 +192,17 @@
       "asset:448873882858",
       "6Gxemzdp_fE"
     ]
+  },
+  {
+    "created_at": "2026-12-15T16:24:39.450Z",
+    "type": "set_budget",
+    "customer_id": "326-035-9650",
+    "campaign_id": "24240947416",
+    "campaign": "티타_설치_안드로이드_45플러스_2609",
+    "campaign_budget": "customers/3260359650/campaignBudgets/15866322709",
+    "daily_budget_krw": {
+      "from": 10000,
+      "to": 15000
+    }
   }
 ]
