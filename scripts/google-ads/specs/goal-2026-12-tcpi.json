@@ -1,0 +1,9 @@
+{
+  "_comment": "2026-12-16 두 번째 — 같은 날 넣은 '인증 전환 단가 5,000원'(goal-2026-12.json)이 비싸다는 대표 판단으로, 최적화는 앱 안 본인인증 완료(verification_completed, 7946448190)에 두되 값은 설치 단가로 매기는 방식으로 바꾼다. 구글은 인증 신호로 보여줄 사람을 고르고, 입찰은 설치 1건 1,500원 기준. 전환이 적은 작은 캠페인에 구글이 권하는 조합. 예산 1만 원은 그대로. 이 _comment 외엔 _comment 키를 넣지 말 것.",
+  "campaign_id": "24240947416",
+  "goal_type": "OPTIMIZE_IN_APP_CONVERSIONS_TARGET_INSTALL_COST",
+  "target_cpa_krw": 1500,
+  "conversion_actions": [
+    { "id": "7946448190" }
+  ]
+}

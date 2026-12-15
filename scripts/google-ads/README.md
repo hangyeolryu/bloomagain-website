@@ -198,6 +198,12 @@ node scripts/google-ads/set-goal.mjs --validate scripts/google-ads/specs/goal-20
 바꾼 뒤 학습이 다시 시작되니 1~2주는 성과를 판단하지 않는다. `onboarding_completed`(인증 뒤 약관 동의까지)도 이미 전환 액션으로
 들어와 있어, 인증 전환이 너무 적으면 둘을 같이 넣는 선택지가 있다. 기록은 `ledger.json`의 `type: "set_goal"`.
 
+같은 날 한 번 더 바꿨다(`specs/goal-2026-12-tcpi.json`). 인증 단가 5,000원이 비싸다는 대표 판단으로, 최적화 전환은 그대로
+`verification_completed`에 두되 입찰 목표를 `OPTIMIZE_IN_APP_CONVERSIONS_TARGET_INSTALL_COST`, 목표 단가를 **설치 1건 1,500원**으로.
+구글이 인증 신호로 보여줄 사람을 고르고 값은 설치 기준으로 매기는 조합이라, 전환이 적은 작은 캠페인에 구글이 권하는 방식이다.
+참고 통념치: 한국 비게임 앱 설치 1,000~3,000원, 회원가입 5,000~15,000원, 실명인증까지 15,000~40,000원. 인증 전환이 쌓이기 전까지는
+설치 캠페인과 비슷하게 움직이니, 1~2주 뒤 인증 단가를 보고 다시 정한다.
+
 ### 스펙 파일 쓰는 법
 
 `specs/example.json`을 복사해서 이름·문구·이미지를 바꾸는 게 제일 빠르다.
