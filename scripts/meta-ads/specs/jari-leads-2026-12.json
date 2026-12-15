@@ -1,0 +1,95 @@
+{
+  "_comment": "메타 광고를 앱설치에서 랜딩 전환으로 옮긴 첫 캠페인(2026-12-15 대표 결정). 착지는 tita-app.com/jari — 설문 없이 이번 주 자리를 보여주고 연락처를 남기면 끝. 최적화는 픽셀 표준 Lead(신청 완료). 왜 리드인가: 앱설치 광고는 설치 뒤 '앱이 비어 있다'(탈퇴 사유 40%)에서 막혔고, 설문 랜딩은 첫 질문에서 67%가 떠났다. 날짜·장소가 박힌 자리는 찼다(퇴근 후 미술관 3·5·4명). 타깃은 여성 45~59, 자리가 열리는 서울·경기·인천만. 웹 랜딩이라 iOS도 들어온다(앱설치 광고와 달리 user_os를 안 건다). 카드는 즐길때 1:1 캐러셀을 그대로 쓴다 — 이미 검수 통과·CTR 5.6%였고, 카드마다 /jari로 간다. 전부 PAUSED로 만들어진다.",
+  "currency": "USD",
+  "campaign": {
+    "name": "티타 자리 신청 · /jari 리드 · 여성 45-59 서울경기인천 · 2026-12",
+    "objective": "OUTCOME_LEADS",
+    "buying_type": "AUCTION",
+    "special_ad_categories": [],
+    "is_adset_budget_sharing_enabled": false
+  },
+  "adset": {
+    "name": "/jari 리드 · 여성 45-59 · 서울·경기·인천 · IG+FB 피드 · 일 $6",
+    "daily_budget": 6,
+    "billing_event": "IMPRESSIONS",
+    "optimization_goal": "OFFSITE_CONVERSIONS",
+    "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+    "promoted_object": {
+      "pixel_id": "3355838084619824",
+      "custom_event_type": "LEAD"
+    },
+    "targeting": {
+      "geo_locations": {
+        "regions": [
+          { "key": "2004" },
+          { "key": "2006" },
+          { "key": "2005" }
+        ],
+        "location_types": ["home", "recent"]
+      },
+      "genders": [2],
+      "age_min": 45,
+      "age_max": 59,
+      "device_platforms": ["mobile"],
+      "publisher_platforms": ["instagram", "facebook"],
+      "instagram_positions": ["stream"],
+      "facebook_positions": ["feed"],
+      "targeting_automation": { "advantage_audience": 0 },
+      "targeting_relaxation_types": { "lookalike": 0, "custom_audience": 0 }
+    }
+  },
+  "creative": {
+    "name": "/jari · 즐길때 캐러셀 4장 1:1 · 리드 · 2026-12",
+    "degrees_of_freedom_spec": {
+      "creative_features_spec": {
+        "image_templates": { "enroll_status": "OPT_OUT" },
+        "image_touchups": { "enroll_status": "OPT_OUT" },
+        "image_brightness_and_contrast": { "enroll_status": "OPT_OUT" },
+        "image_uncrop": { "enroll_status": "OPT_OUT" },
+        "text_optimizations": { "enroll_status": "OPT_OUT" }
+      }
+    },
+    "object_story_spec": {
+      "page_id": "$env:META_PAGE_ID",
+      "link_data": {
+        "message": "이번 주, 같이 갈 자리가 있어요.\n\n전시 하나 보고 근처 찻집에서 차 한잔. 날짜와 장소가 정해져 있어서 고르기만 하면 됩니다. 45세 이상만 모이는 자리예요.\n\n앱 설치 없이 신청할 수 있어요. 부르고 싶은 호칭과 연락처만 남기시면 하루 전에 몇 분 오시는지 문자로 알려 드립니다.\n\n말이 없어도 괜찮아요. 볼 것이 있는 자리라 대화가 저절로 생겨요.",
+        "link": "https://tita-app.com/jari/?utm_source=meta&utm_medium=paid&utm_campaign=jari_leads_2026_12",
+        "multi_share_optimized": false,
+        "multi_share_end_card": false,
+        "child_attachments": [
+          {
+            "image": "scripts/cards/enjoy_1x1_1.png",
+            "name": "이번 주 자리 보기",
+            "description": "45세 이상 · 날짜 정해진 자리",
+            "link": "https://tita-app.com/jari/?utm_source=meta&utm_medium=paid&utm_campaign=jari_leads_2026_12&utm_content=card1",
+            "call_to_action": { "type": "SIGN_UP", "value": { "link": "https://tita-app.com/jari/?utm_source=meta&utm_medium=paid&utm_campaign=jari_leads_2026_12&utm_content=card1" } }
+          },
+          {
+            "image": "scripts/cards/enjoy_1x1_2.png",
+            "name": "전시 보고 차 한잔",
+            "description": "서울·경기 · 앱 없이 신청",
+            "link": "https://tita-app.com/jari/?utm_source=meta&utm_medium=paid&utm_campaign=jari_leads_2026_12&utm_content=card2",
+            "call_to_action": { "type": "SIGN_UP", "value": { "link": "https://tita-app.com/jari/?utm_source=meta&utm_medium=paid&utm_campaign=jari_leads_2026_12&utm_content=card2" } }
+          },
+          {
+            "image": "scripts/cards/enjoy_1x1_3.png",
+            "name": "고르기만 하면 돼요",
+            "description": "하루 전에 문자로 안내",
+            "link": "https://tita-app.com/jari/?utm_source=meta&utm_medium=paid&utm_campaign=jari_leads_2026_12&utm_content=card3",
+            "call_to_action": { "type": "SIGN_UP", "value": { "link": "https://tita-app.com/jari/?utm_source=meta&utm_medium=paid&utm_campaign=jari_leads_2026_12&utm_content=card3" } }
+          },
+          {
+            "image": "scripts/cards/enjoy_1x1_4.png",
+            "name": "말이 없어도 괜찮아요",
+            "description": "45세 이상만 · 밝은 시간 · 공개된 장소",
+            "link": "https://tita-app.com/jari/?utm_source=meta&utm_medium=paid&utm_campaign=jari_leads_2026_12&utm_content=card4",
+            "call_to_action": { "type": "SIGN_UP", "value": { "link": "https://tita-app.com/jari/?utm_source=meta&utm_medium=paid&utm_campaign=jari_leads_2026_12&utm_content=card4" } }
+          }
+        ]
+      }
+    }
+  },
+  "ad": {
+    "name": "/jari 리드 · 즐길때 캐러셀 1:1"
+  }
+}
