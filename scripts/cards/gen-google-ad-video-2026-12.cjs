@@ -17,6 +17,9 @@ if (!CLIP || !fs.existsSync(CLIP)) { console.error('말하는 영상 mp4 경로�
 const OUT = process.argv[3] || path.join(__dirname, '../../assets/ads/google-video-2026-12');
 const BED15 = process.env.BED15 || path.join(os.homedir(), 'Downloads/티타_유튜브광고/소리/bed_15s.wav');
 const FONT = 'file://' + path.join(__dirname, 'fonts/GowunDodum-Regular.woff2');
+// 로고: 대표가 준 원형 로고(어두운 바탕·탄색 글자). 딥그린 위에는 바탕을 뺀 투명판, 밝은 영상 위에는 원래 바탕을 둥글게 잘라 배지로.
+const LOGO = 'file://' + path.join(__dirname, 'assets/tita-logo-circle.png');
+const LOGO_T = 'file://' + path.join(__dirname, 'assets/tita-logo-circle-transparent.png');
 const FFMPEG = process.env.FFMPEG || '/opt/homebrew/bin/ffmpeg';
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'gad-video-'));
 
@@ -92,21 +95,32 @@ ${c.lines.map((t, k) => `<div class="l${c.big && k === 0 ? ' b' : ''}">${t}</div
   return render(html, W, H, path.join(TMP, `cap-${landscape ? 'l' : 'v'}-${i}.png`));
 }
 
-// 엔드카드. 9월 draw_end와 같은 요소: 원 둘, 티타, 한 줄 설명, 버튼, 푸터.
+// 본편 내내 깔리는 브랜드 표시. 가로: 왼쪽 패널 위쪽에 로고(투명판). 세로: 왼쪽 위에 둥근 배지.
+function brandPng(landscape) {
+  const W = landscape ? 1920 : 1080, H = landscape ? 1080 : 1920;
+  const html = landscape
+    ? `<!doctype html><html><head><meta charset="utf-8"><style>${base(W, H)}
+img{position:absolute;left:84px;top:64px;width:250px;height:250px}
+</style></head><body><div class="s"><img src="${LOGO_T}"></div></body></html>`
+    : `<!doctype html><html><head><meta charset="utf-8"><style>${base(W, H)}
+img{position:absolute;left:56px;top:72px;width:150px;height:150px;border-radius:50%;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+</style></head><body><div class="s"><img src="${LOGO}"></div></body></html>`;
+  return render(html, W, H, path.join(TMP, `brand-${landscape ? 'l' : 'v'}.png`));
+}
+
+// 엔드카드: 로고, "우리 티타에서 만날까요?", 한 줄 설명, 버튼, 푸터.
 function endPng(landscape) {
   const W = landscape ? 1920 : 1080, H = landscape ? 1080 : 1920;
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>${base(W, H)}
 .s{background:${FOREST};display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:${landscape ? 0 : 160}px}
-.circles{position:relative;width:${landscape ? 198 : 230}px;height:${landscape ? 124 : 148}px;margin-bottom:${landscape ? 36 : 44}px}
-.c{position:absolute;top:0;width:${landscape ? 124 : 148}px;height:${landscape ? 124 : 148}px;border-radius:50%}
-.c1{left:0;background:#C15A3C}.c2{left:${landscape ? 74 : 82}px;background:${SAGE}}
-.t{font-size:${landscape ? 92 : 104}px;color:${CREAM};letter-spacing:.06em;-webkit-text-stroke:1.2px ${CREAM};margin-bottom:${landscape ? 18 : 22}px}
-.d{font-size:${landscape ? 44 : 48}px;color:${SAGE};-webkit-text-stroke:.4px ${SAGE};margin-bottom:${landscape ? 56 : 68}px}
+.logo{width:${landscape ? 250 : 300}px;height:${landscape ? 250 : 300}px;margin-bottom:${landscape ? 28 : 36}px}
+.t{font-size:${landscape ? 74 : 80}px;color:${CREAM};letter-spacing:-.01em;-webkit-text-stroke:1px ${CREAM};margin-bottom:${landscape ? 18 : 22}px}
+.d{font-size:${landscape ? 40 : 44}px;color:${SAGE};-webkit-text-stroke:.4px ${SAGE};margin-bottom:${landscape ? 52 : 64}px}
 .btn{padding:${landscape ? '26px 72px' : '30px 84px'};border-radius:999px;background:${TERRA_LIT};color:${FOREST};font-size:${landscape ? 46 : 50}px;-webkit-text-stroke:.8px ${FOREST}}
 .f{position:absolute;left:0;right:0;bottom:${landscape ? 56 : 470}px;text-align:center;font-size:${landscape ? 28 : 30}px;color:${SAGE_DIM};-webkit-text-stroke:.3px ${SAGE_DIM}}
 </style></head><body><div class="s">
-<div class="circles"><div class="c c1"></div><div class="c c2"></div></div>
-<div class="t">티타</div>
+<img class="logo" src="${LOGO_T}">
+<div class="t">우리 티타에서 만날까요?</div>
 <div class="d">만 45세 이상 친구 찾기</div>
 <div class="btn">지금 받기</div>
 <div class="f">만 45세 이상 · 본인인증 · 셋넷이 함께</div>
@@ -128,6 +142,7 @@ function build({ landscape, bumper }) {
   const total = clipLen + endSec;
   const caps = CAPTIONS.filter((c) => c.from < clipLen - 0.2);
   const capFiles = caps.map((c, i) => captionPng(c, i, landscape));
+  const brandFile = brandPng(landscape);
   const endFile = endPng(landscape);
 
   // ffmpeg 9는 루프 PNG 입력 + overlay + concat을 한 그래프에 넣으면 끝 지점에서 멈춰 선다(여러 번 재현).
@@ -142,14 +157,16 @@ function build({ landscape, bumper }) {
   let fc = landscape
     ? `[0:v]trim=0:${clipLen},setpts=PTS-STARTPTS,scale=-2:1080,crop=min(iw\\,700):1080[p];color=c=${FOREST}:s=${W}x${H}:r=24:d=${clipLen}[bg];[bg][p]overlay=x=W-w-120:y=0:shortest=1[v0]`
     : `[0:v]trim=0:${clipLen},setpts=PTS-STARTPTS,scale=1080:-2,crop=1080:1920[v0]`;
-  let last = 'v0';
+  // 브랜드 로고는 자막들 다음 입력(인덱스 caps.length+1)이고, 본편 내내 보인다.
+  fc += `;[${caps.length + 1}:v]format=rgba[br];[v0][br]overlay=0:0:shortest=1[vb]`;
+  let last = 'vb';
   caps.forEach((c, i) => {
     const to = Math.min(c.to, clipLen);
     fc += `;[${i + 1}:v]format=rgba,fade=t=in:st=${c.from.toFixed(2)}:d=0.25:alpha=1,fade=t=out:st=${(to - 0.25).toFixed(2)}:d=0.25:alpha=1[c${i}];[${last}][c${i}]overlay=0:0:shortest=1:enable='between(t,${c.from.toFixed(2)},${to.toFixed(2)})'[v${i + 1}]`;
     last = `v${i + 1}`;
   });
   fc += `;[${last}]fps=24,format=yuv420p,fade=t=out:st=${(clipLen - XFADE).toFixed(3)}:d=${XFADE}[vout]`;
-  run(['-i', CLIP, ...capFiles.flatMap((f) => ['-loop', '1', '-framerate', '24', '-t', T, '-i', f]),
+  run(['-i', CLIP, ...[...capFiles, brandFile].flatMap((f) => ['-loop', '1', '-framerate', '24', '-t', T, '-i', f]),
     '-filter_complex', fc, '-map', '[vout]', '-t', clipLen.toFixed(3), ...ENC, mainMp4]);
 
   // (2) 엔드카드.
