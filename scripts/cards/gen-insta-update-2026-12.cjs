@@ -141,8 +141,26 @@ const cards = [
       '<div class="tags"><span>@titakorea</span><span>tita-app.com</span></div></div>'},
 ];
 
+// 스토리(1080×1920) — 표지와 같은 내용, 세로로 늘리고 결Q 카드 아래에 업데이트 한 줄.
+//   node gen-insta-update-2026-12.cjs --story → ig_upd_story.png (→ assets/.../story.jpg)
+const STORY_CSS = `html,body{height:1920px}.card{height:1920px}
+.glow{top:-200px}.wrap.at-mid{top:52%}
+.upd{margin-top:56px;font-size:32px;color:#BFD0C4;line-height:1.55}
+.upd b{color:#D4B895}`;
+const story = {n: 'story', at: 'mid', badge: '새로 생긴 것', foot: '피드에서 자세히 ›', cap: '@titakorea',
+  mid: cards[0].mid + '<div class="upd">자리 초대에 못 가실 땐 <b>이유를 직접</b>,<br>쌓인 알림은 <b>한 번에 정리</b>해요.<br>앱을 업데이트하시면 바로 보여요.</div>'};
+
 (async () => {
   const dir = process.cwd();
+  if (process.argv.includes('--story')) {
+    fs.writeFileSync(path.join(dir, '_upd_story.html'),
+        `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}${STORY_CSS}</style></head><body>${card(story)}</body></html>`);
+    execFileSync(SHELL, ['--headless', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
+      '--window-size=1080,1920', '--default-background-color=00000000', '--virtual-time-budget=2500',
+      `--screenshot=${path.join(dir, 'ig_upd_story.png')}`, 'file://' + path.join(dir, '_upd_story.html')], {stdio: 'ignore'});
+    console.log('rendered story → ig_upd_story.png');
+    return;
+  }
   for (const s of cards) {
     const f = `_upd_${s.n}.html`;
     fs.writeFileSync(path.join(dir, f),
