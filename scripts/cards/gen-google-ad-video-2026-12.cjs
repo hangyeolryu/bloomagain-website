@@ -101,7 +101,7 @@ ${c.lines.map((t, k) => `<div class="l${c.big && k === 0 ? ' b' : ''}">${t}</div
   return render(html, W, H, path.join(TMP, `cap-${landscape ? 'l' : 'v'}-${i}.png`));
 }
 
-// 본편 내내 깔리는 브랜드 표시. 가로: 왼쪽 패널 위쪽에 로고(투명판). 세로: 왼쪽 위에 둥근 배지.
+// 본편 내내 깔리는 브랜드 표시. 가로: 왼쪽 패널 위쪽에 로고(투명판). 세로: 왼쪽, 위에서 260px(인스타 릴스·스토리의 계정 이름 띠 ~220px 아래)에 둥근 배지.
 function brandPng(landscape) {
   const W = landscape ? 1920 : 1080, H = landscape ? 1080 : 1920;
   const html = landscape
@@ -109,7 +109,7 @@ function brandPng(landscape) {
 img{position:absolute;left:84px;top:64px;width:250px;height:250px}
 </style></head><body><div class="s"><img src="${LOGO_T}"></div></body></html>`
     : `<!doctype html><html><head><meta charset="utf-8"><style>${base(W, H)}
-img{position:absolute;left:56px;top:72px;width:150px;height:150px;border-radius:50%;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+img{position:absolute;left:56px;top:260px;width:150px;height:150px;border-radius:50%;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 </style></head><body><div class="s"><img src="${LOGO}"></div></body></html>`;
   return render(html, W, H, path.join(TMP, `brand-${landscape ? 'l' : 'v'}.png`));
 }
@@ -121,7 +121,7 @@ function endPng(landscape) {
   const W = landscape ? 1920 : 1080, H = landscape ? 1080 : 1920;
   const box = landscape
     ? `left:96px;top:0;bottom:0;width:1000px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left`
-    : `left:60px;right:60px;top:150px;display:flex;flex-direction:column;align-items:center;text-align:center`;
+    : `left:60px;right:60px;top:250px;display:flex;flex-direction:column;align-items:center;text-align:center`;
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>${base(W, H)}
 .s{background:${FOREST}}
 .box{position:absolute;${box}}
@@ -129,13 +129,13 @@ function endPng(landscape) {
 .t{font-size:${landscape ? 76 : 76}px;color:${CREAM};letter-spacing:-.01em;-webkit-text-stroke:1px ${CREAM};margin-bottom:${landscape ? 18 : 18}px;line-height:1.3}
 .d{font-size:${landscape ? 40 : 42}px;color:${SAGE};-webkit-text-stroke:.4px ${SAGE};margin-bottom:${landscape ? 52 : 48}px}
 .btn{padding:${landscape ? '26px 72px' : '28px 80px'};border-radius:999px;background:${TERRA_LIT};color:${FOREST};font-size:${landscape ? 46 : 48}px;-webkit-text-stroke:.8px ${FOREST}}
-.f{position:absolute;${landscape ? 'left:96px;width:1000px;text-align:left' : 'left:0;right:0;text-align:center'};bottom:${landscape ? 56 : 28}px;font-size:${landscape ? 28 : 28}px;color:${SAGE_DIM};-webkit-text-stroke:.3px ${SAGE_DIM}}
+.f{${landscape ? 'position:absolute;left:96px;width:1000px;text-align:left;bottom:56px' : 'margin-top:40px;text-align:center'};font-size:28px;color:${SAGE_DIM};-webkit-text-stroke:.3px ${SAGE_DIM}}
 </style></head><body><div class="s"><div class="box">
 <img class="logo" src="${LOGO_T}">
 <div class="t">우리 티타에서 만날까요?</div>
 <div class="d">만 45세 이상 친구 찾기</div>
 <div class="btn">지금 받기</div>
-</div><div class="f">만 45세 이상 · 본인인증 · 셋넷이 함께</div></div></body></html>`;
+${landscape ? '</div>' : ''}<div class="f">만 45세 이상 · 본인인증 · 셋넷이 함께</div>${landscape ? '' : '</div>'}</div></body></html>`;
   return render(html, W, H, path.join(TMP, `end-${landscape ? 'l' : 'v'}.png`));
 }
 
@@ -216,7 +216,7 @@ function build({ landscape, bumper }) {
   // (2) 엔드카드: 바탕 위로 폰이 아래에서 올라온다(0.7초, 감속). 범퍼는 시간이 짧아 폰을 바로 세워 둔다.
   const ph = PHONE[landscape ? 'l' : 'v'];
   const px = landscape ? 1300 : Math.round((W - (ph.w + 80)) / 2);
-  const py = landscape ? 140 : 1010;         // 폰 PNG(여백 40 포함)의 최종 top
+  const py = landscape ? 140 : 1090;         // 폰 PNG(여백 40 포함)의 최종 top. 세로는 버튼·푸터 아래
   const rise = bumper ? 0 : 420;
   const yExpr = rise ? `${py}+${rise}*pow(1-min(t/0.7\\,1)\\,2)` : `${py}`;
   run(['-loop', '1', '-framerate', '24', '-t', (endSec + 0.5).toFixed(2), '-i', endFile,
