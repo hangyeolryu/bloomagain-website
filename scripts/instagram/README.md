@@ -50,6 +50,18 @@ assets/instagram/
    gh variable set IG_GRAPH_HOST -b graph.instagram.com -R hangyeolryu/bloomagain-website
    ```
 
+### 인사이트 보기
+
+```bash
+node scripts/instagram/insights.mjs --slug "ad-video-2026-12#reel"   # published.json 키로 한 게시물
+node scripts/instagram/insights.mjs --recent 5                       # 최근 5개 한 줄씩
+```
+
+지금 토큰에는 `instagram_business_manage_insights`가 없어서 좋아요·댓글만 나온다 (2026-12-16 실측, code 10).
+조회·도달·저장·공유까지 받으려면 `--ig-login-url`로 한 번 다시 로그인해 토큰을 새로 받는다
+(scope에 insights 권한을 넣어 두었다). 그 전까지 조회수는 built-in browser로 instagram.com/titakorea/reels/
+그리드를 열면 릴스마다 보인다.
+
 ### 토큰 수명 — 60일, 만료 전에 연장
 
 발급일 기준 60일. 만료 **전에** 연장해야 하고, 지나면 위 2~3번을 다시 한다.

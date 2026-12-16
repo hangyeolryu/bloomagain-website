@@ -182,7 +182,7 @@ async function exchangeCode(codeOrUrl) {
 // ── --ig-login-url / --ig-exchange-code: Business Login for Instagram (graph.instagram.com) ──
 // Unified login이 자산 없는 토큰만 줄 때의 우회로. 인스타 계정에서 직접 허용하므로 자산이 붙는다.
 // 필요: IG_APP_ID(콘솔 "API setup with Instagram login"의 Instagram app ID), IG_APP_SECRET(같은 화면).
-const IG_SCOPES = "instagram_business_basic,instagram_business_content_publish";
+const IG_SCOPES = "instagram_business_basic,instagram_business_content_publish,instagram_business_manage_insights";
 function igLoginUrl() {
   const appId = process.env.IG_APP_ID;
   if (!appId) throw new Error("IG_APP_ID가 .env.local에 있어야 한다.");
