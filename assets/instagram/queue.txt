@@ -37,3 +37,4 @@ mon-letter-2027-01 2027-01-25
 sat-holiday-texts-2027-01 2027-01-30
 seoul-free-2026-11-w4
 seoul-free-2026-12-w1
+seoul-free-2026-12-w2
