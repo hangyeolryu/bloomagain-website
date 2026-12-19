@@ -27,7 +27,7 @@ function cleanPeers(p: unknown): DreamPeers | undefined {
 }
 
 export type DreamTurnResult =
-  | { ok: true; reply: string; done: boolean; turn: number; status: DreamStatus; result?: DreamResult }
+  | { ok: true; reply: string; done: boolean; turn: number; status: DreamStatus; result?: DreamResult; grief?: boolean }
   // limited = 잠깐 많이 보냈다(429). 다시 보내기 전에 쉬라고 말해야 해서 따로 둔다.
   | { ok: false; reason: "network" | "limited" | "server" };
 
@@ -101,6 +101,7 @@ export async function sendDreamTurn(body: {
       turn?: number;
       status?: DreamStatus;
       result?: DreamResult;
+      grief?: boolean;
     };
     if (typeof data.reply !== "string") return { ok: false, reason: "server" };
     return {
@@ -109,6 +110,8 @@ export async function sendDreamTurn(body: {
       done: data.done === true || res.status === 409,
       turn: typeof data.turn === "number" ? data.turn : 0,
       status: data.status ?? (data.done ? "completed" : "active"),
+      // 떠나보낸 사람·슬픔을 말한 대화 — 끝 질문(같이 할 또래·피드백)을 띄우지 않는다(백엔드 has_grief).
+      grief: data.grief === true,
       result:
         data.result && (data.result.core_want || data.result.first_step)
           ? { ...data.result, peers: cleanPeers(data.result.peers) }

@@ -128,6 +128,8 @@ export default function DreamPage() {
   const [fbSent, setFbSent] = useState(false);
   // 결과 카드 아래 한 질문 — 같이 할 또래가 있으면 더 쉬울지(인터뷰에서 뺀 together 주제). 버튼 한 번.
   const [afterPeer, setAfterPeer] = useState<boolean | null>(null);
+  // 떠나보낸 사람·슬픔을 말한 대화면 끝 질문 둘(같이 할 또래·오늘 어떠셨어요)을 띄우지 않는다(2026-12-19).
+  const [grief, setGrief] = useState(false);
   // 이어가기 코드 — 앱 가입 후 '티타 문의'에 보내면 오늘 찾은 첫걸음을 티타AI가 이어서 챙긴다.
   const [handoff, setHandoff] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -214,6 +216,7 @@ export default function DreamPage() {
       }
       if (res.done) {
         if (res.result) setResult(res.result);
+        setGrief(res.grief === true);
         finish(res.status, res.turn, message !== null);
       }
     },
@@ -266,6 +269,7 @@ export default function DreamPage() {
       // 끝난 대화를 새로고침으로 다시 열었으면 끝 화면(결과·앱 받기)을 다시 보여 준다. 두 번 세지는 않는다.
       if (res.ok && res.done && restored.length) {
         if (res.result) setResult(res.result);
+        setGrief(res.grief === true);
         finish(res.status, res.turn, false);
       }
     });
@@ -750,7 +754,7 @@ export default function DreamPage() {
         )}
 
         {/* 한 질문 — 인터뷰를 2턴으로 줄이며 뺀 '같이 할 사람'. 버튼 한 번이면 끝. 이 답이 피봇 핵심 가설(wants_peer)이다. */}
-        {done && status === "completed" && (
+        {done && status === "completed" && !grief && (
           <div
             style={{
               marginTop: 18,
@@ -924,7 +928,7 @@ export default function DreamPage() {
         )}
 
         {/* 대화 뒤 피드백 — 앱 받기 아래에 작게. 고르면 바로 저장되고, 한마디는 선택. */}
-        {done && status !== "crisis" && (
+        {done && status !== "crisis" && !grief && (
           <div
             style={{
               marginTop: 18,
