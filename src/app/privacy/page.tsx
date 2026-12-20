@@ -37,7 +37,7 @@ export default function PrivacyPage() {
       activeKey="privacy"
       title="개인정보 처리방침"
       subtitle="다시 봄 (Tita Korea)"
-      versionTag="v2.8"
+      versionTag="v2.9"
       effectiveDate="2026년 12월 20일"
       lastUpdated="2026년 12월 20일"
       toc={TOC}
@@ -469,14 +469,14 @@ export default function PrivacyPage() {
             아이디는 광고 SDK로 전송하지 않습니다.
           </li>
           <li>
-            <strong>맞춤형 광고를 요청하지 않음</strong>: 회사는 Google에 관심사 기반의
-            맞춤형 광고가 아닌 <strong>비맞춤형 광고</strong>만 요청합니다. 다만 Google은
-            비맞춤형 광고에서도 노출 횟수 제한, 광고 성과 집계, 부정 클릭 방지를 위해 위
-            정보를 처리할 수 있습니다.
+            <strong>맞춤형 광고</strong>: Google은 위 정보와 기기의 광고 식별자를 이용해
+            관심사에 맞춘 광고(맞춤형 광고)를 보여드릴 수 있습니다. 관심사는 Google이 다른
+            앱&middot;웹에서의 활동을 바탕으로 추정하며, 회사는 회원님의 대화&middot;프로필
+            등 티타 안의 정보를 광고 선택에 제공하지 않습니다.
           </li>
           <li>
-            <strong>이용 목적</strong>: 광고 게재, 광고 노출&middot;클릭 측정, 부정 클릭과
-            부정 사용 방지.
+            <strong>이용 목적</strong>: 광고 게재, 맞춤형 광고 선택, 광고 노출&middot;클릭
+            측정, 부정 클릭과 부정 사용 방지.
           </li>
           <li>
             <strong>이전 시기와 방법</strong>: 홈 화면에서 광고를 불러올 때마다 암호화된
@@ -490,8 +490,10 @@ export default function PrivacyPage() {
           <li>
             <strong>거부 방법과 그 결과</strong>: 유료 구독으로 바꾸시면 광고와 함께 광고
             SDK의 전송도 멈춥니다. Android에서는 <em>설정 &gt; Google &gt; 광고</em>에서
-            광고 ID를 삭제하실 수 있고, iOS에서는 &lsquo;추적 허용&rsquo;을 하지 않으시면
-            광고 식별자가 전송되지 않습니다. 어느 쪽을 고르셔도 앱의 다른 기능은 그대로
+            광고 ID를 삭제하시거나 맞춤 광고를 끄실 수 있고, iOS에서는 &lsquo;추적
+            허용&rsquo;을 하지 않으시면 광고 식별자가 전송되지 않아 맞춤형 광고가 아닌
+            일반 광고가 보입니다. Google 광고 설정(adssettings.google.com)에서도 맞춤
+            광고를 끄실 수 있습니다. 어느 쪽을 고르셔도 앱의 다른 기능은 그대로
             쓰실 수 있습니다.
           </li>
         </ol>
@@ -652,6 +654,7 @@ export default function PrivacyPage() {
           <li><strong>v2.0 공고·시행</strong>: 2026년 5월 19일</li>
           <li><strong>v2.1 공고·시행</strong>: 2026년 7월 27일 — 안전·품질 목적의 운영자 대화 열람 및 감사 로그 명시, 대화 본문 보유·처리 조항 명확화</li>
           <li><strong>v2.2 공고·시행</strong>: 2026년 7월 29일 — 문의 접수·응대 목적 및 문의 시 수집 항목·보유 기간 명시(웹 문의 폼 도입)</li>
+          <li><strong>v2.9 공고&middot;시행</strong>: 2026년 12월 20일 — 제5조의6 개정. 앱 안 광고를 비맞춤형에서 맞춤형으로 바꿈에 따라 맞춤형 광고의 근거(Google이 추정한 관심사, 광고 식별자)와 티타 안 정보는 제공하지 않는다는 점, 이용 목적(맞춤형 광고 선택) 추가, 맞춤 광고 끄는 방법 보강</li>
           <li><strong>v2.8 공고&middot;시행</strong>: 2026년 12월 20일 — 앱 안 광고 조항 신설(제5조의6). 무료 회원 홈 화면 하단 배너 광고(Google AdMob) 도입에 따라 광고 SDK가 처리하는 정보, 보내지 않는 정보, 비맞춤형 광고만 요청한다는 점, 이용 목적, 국외 이전(Google LLC, 미국)의 시기&middot;방법&middot;보유 기간, 거부 방법을 명시</li>
           <li><strong>v2.7 공고&middot;시행</strong>: 2026년 10월 27일 — 제7조 전면 개정. 우울 선별 절단점을 2에서 3(Kroenke 2003)으로, 자살예방 번호를 1393에서 109로, 전국민 마음투자 지원사업 안내 추가. 점수에 따른 두 단계 후속(가벼운 양성·분명한 양성)과 운영자 열람 범위·감사 기록을 명시. PHQ-2 답·점수에 대한 민감정보 별도 동의 신설(제3조·제4조·동의 매트릭스 6-1 연동, 동의 화면은 2026년 12월 앱 3.2.43부터 — 2026년 12월 3일 시점·철회 위치 정정). 기술 부칙의 안부 저장 경로 정정</li>
           <li><strong>v2.6 공고&middot;시행</strong>: 2026년 9월 25일 — 회원 간 공개 조항 신설(제5조의5). 안부 체크 답변 중 한 문항만, 회원이 직접 선택한 경우에만, 결친구에게 보이는 &lsquo;안부 나누기&rsquo;의 공개 항목&middot;비공개 항목&middot;보는 사람&middot;동의 방식&middot;철회 방법&middot;목적을 명시. PHQ-2·Cantril 점수는 제공하지 않음</li>
