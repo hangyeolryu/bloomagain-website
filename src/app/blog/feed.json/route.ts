@@ -24,6 +24,8 @@ export function GET() {
     body: p.body.map((b) => ("src" in b ? { ...b, src: abs(b.src) } : b)),
     sources: p.sources ?? [],
     faq: p.faq ?? [],
+    // 앱 전용 행동 버튼("invite" 등). 없으면 싣지 않는다.
+    ...(p.appAction ? { appAction: p.appAction } : {}),
   }));
   return Response.json({ generatedAt: new Date().toISOString(), posts });
 }

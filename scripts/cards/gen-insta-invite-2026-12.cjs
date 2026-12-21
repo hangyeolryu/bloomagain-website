@@ -79,6 +79,7 @@ h3 .line{display:block}
 .foot{position:absolute;bottom:52px;left:84px;right:84px;display:flex;justify-content:space-between;align-items:flex-end;z-index:2}
 .foot .cap{font-size:26px;color:#8FA797}
 .foot .next{font-size:28px;color:#D4B895}
+.ex{font-size:22px;color:#8C8577;margin-bottom:14px;letter-spacing:.02em}
 .app{margin-top:48px;background:#F2EDE3;border-radius:28px;padding:36px 40px}
 .app .at{font-size:38px;color:#1A2E26;letter-spacing:-.02em;-webkit-text-stroke:.8px #1A2E26}
 .app .ad{margin-top:14px;font-size:28px;color:#4F5C51;line-height:1.5}
@@ -88,6 +89,7 @@ h3 .line{display:block}
 .web .wk{font-size:26px;color:#3A6B58}
 .web .wh{margin-top:12px;font-size:38px;color:#1A2E26;line-height:1.3;letter-spacing:-.02em;-webkit-text-stroke:.8px #1A2E26}
 .web .wl{margin-top:18px;font-size:27px;color:#1A2E26;line-height:1.9}
+.app .ah,.web .ah{margin-top:22px;padding-top:20px;border-top:2px dashed #CFC6B6;font-size:26px;color:#6B7D6E}
 .web .wb{margin-top:20px;background:#1F4E3D;color:#FBF7F0;border-radius:999px;padding:18px 0;text-align:center;font-size:28px;width:70%;margin-left:15%}
 `;
 
@@ -110,13 +112,13 @@ const card = (s) => `
   <div class="foot"><div class="cap">${s.cap || ''}</div><div class="next">${s.foot || ''}</div></div>
 </div>`;
 
-const APP = `<div class="app"><div class="at">친구에게 티타 알려주기</div>
+const APP = `<div class="app"><div class="ex">앱 화면 예시</div><div class="at">친구에게 티타 알려주기</div>
 <div class="ad">같이 다닐 친구가 있으면 링크를 보내 보세요. 친구분이 가입하고 본인인증까지 마치면 알려 드려요.</div>
-<div class="ac">지금까지 2분이 오셨어요</div><div class="ab">카톡·문자로 링크 보내기</div></div>`;
-const WEB = `<div class="web"><div class="wk">친구분이 보낸 초대예요</div>
+<div class="ah">아래 &lsquo;카톡·문자로 링크 보내기&rsquo;를 누르면 공유 창이 열려요</div></div>`;
+const WEB = `<div class="web"><div class="ex">링크를 연 화면 예시</div><div class="wk">친구분이 보낸 초대예요</div>
 <div class="wh">티타에서 같이<br>미술관도 가고 차도 마셔요</div>
 <div class="wl">45세 이상만 가입해요<br>모두 본인인증을 거쳐요<br>소개팅 앱이 아니에요<br>기본 기능은 무료예요</div>
-<div class="wb">티타 앱 받기 (무료)</div></div>`;
+<div class="ah">이 화면에서 앱을 받으면 돼요</div></div>`;
 
 const cards = [
   // 1 — 표지. 욕구로 연다(같이 가고 싶은 사람).
