@@ -1,17 +1,19 @@
-// 3.2.46 업데이트 소식 — 인스타 카드 5장 (딥그린, 글만). 본보기는 gen-insta-update-2026-11.cjs.
+// 3.2.57 업데이트 소식 — 인스타 카드 5장 (딥그린, 글만). 2026-12-21.
 //
-// 회원이 보게 되는 것 셋: 결Q 답하기 전 '이 질문에 N명이 답했어요' · 자리 초대
-// '이번엔 어려워요'에 이유 직접 적기 · 알림 '모두 읽음'/'모두 지우기'.
+// 회원이 보게 되는 것 셋: 홈이 결Q·결친구 둘로 줄었다 · 결Q 답 뒤 '다음으로'(같은 답 수는 3.2.46 세트에서 이미 알림) ·
+// 갈 곳 탭 '같이 갈 분을 찾고 있어요'. 틀은 gen-insta-update-2026-11.cjs 그대로.
 //
-// ⚠️ 사실은 앱 코드에서 옮겼다(2026-12-14 확인):
-//   - 답한 사람 수는 문항 누적 답 합, 20명 이상일 때만 보인다(kAnswerCountThreshold).
-//     표지의 '생각이 다른 사람을 만나면? · 76명'은 12/14 시뮬레이터 화면에 실제로 뜬 값이다.
-//   - 초대 이유: 칩 중에 고르거나 직접 적기(200자), 둘 중 하나면 보낸다. '말 안 할래요'도 있다.
-//   - 모두 지우기: 확인창 한 번, 지운 알림은 다시 못 본다.
-// ⚠️ 자책 금지 — 지금 어떻게 하는지만. '만 45세' 아님, '45세 이상'. 또래 숫자로 연다.
+// ⚠️ 사실은 앱 코드에서 옮겼다(앱 레포 0c560c5):
+//   - 홈 = DailyQuestionBanner + 오늘의 결친구. MoimSeatCard는 갈 곳 탭(OutingListScreen) 맨 위.
+//   - 결Q 답 뒤 "같은 답을 고른 분이 N명 계세요", '다음으로' 버튼(자동 넘김 없음), '잘못 눌렀어요',
+//     '결이 맞는 분들 보기' → 추천 친구(MatchesListScreen).
+//   - 같이 갈 분 묶음 = culture_events.wantGroups, 내 또래(±5)·성별 조건 맞는 무리만, 숫자만, 알림 없음.
+//     '저도 갈래요' → seat_proposals → 서버가 묶어 방을 연다.
+// ⚠️ 화면 캡처 안 씀 — 결친구 카드에 실제 회원 얼굴·닉네임이 나온다.
+// ⚠️ 자책 금지, '만 45세' 아님.
 //
-//   node gen-insta-update-2026-12.cjs
-//   → ig_upd_1..5.png
+//   node gen-insta-update-2026-12.cjs   (세트 슬러그는 update-3-2-57 — update-2026-12는 3.2.46 세트가 이미 씀)
+//   → ig_upd12_1..5.png
 const {execFileSync} = require('child_process');
 const fs = require('fs');
 const os = require('os');
@@ -65,20 +67,6 @@ h3 .line{display:block}
 .box .t b{color:#D4B895}
 .tags{margin-top:20px;display:flex;flex-wrap:wrap;gap:12px}
 .tags span{background:rgba(251,247,240,.14);color:#DCE7DE;font-size:25px;padding:10px 20px;border-radius:999px}
-.q{margin-top:44px;background:#FBF7F0;border-radius:28px;padding:38px 42px}
-.q .qq{font-size:40px;color:#143329;letter-spacing:-.02em;-webkit-text-stroke:.8px #143329}
-.q .qn{margin-top:18px;font-size:31px;color:#2D6A4F;display:flex;align-items:center;gap:14px}
-.q .qn b{color:#2D6A4F;-webkit-text-stroke:.6px #2D6A4F}
-.q .pp{width:30px;height:20px;border:3px solid #2D6A4F;border-radius:12px 12px 4px 4px}
-.chips{margin-top:40px;display:flex;flex-wrap:wrap;gap:14px}
-.chips span{border:2px solid rgba(251,247,240,.34);color:#EDE3D6;font-size:28px;padding:12px 24px;border-radius:999px}
-.chips span.on{background:#D4B895;border-color:#D4B895;color:#143329}
-.field{margin-top:22px;border:2px solid rgba(251,247,240,.34);border-radius:20px;padding:24px 28px;font-size:29px;color:#BFD0C4;line-height:1.45}
-.bar{margin-top:44px;display:flex;justify-content:space-between;align-items:center;background:#FBF7F0;border-radius:24px;padding:30px 38px}
-.bar .t{font-size:40px;color:#143329;-webkit-text-stroke:.8px #143329}
-.bar .a{display:flex;gap:30px;font-size:31px}
-.bar .a .r{color:#2D6A4F}
-.bar .a .d{color:#6B7D6E}
 .foot{position:absolute;bottom:52px;left:84px;right:84px;display:flex;justify-content:space-between;align-items:flex-end;z-index:2}
 .foot .cap{font-size:26px;color:#8FA797}
 .foot .next{font-size:28px;color:#D4B895}
@@ -86,15 +74,33 @@ h3 .line{display:block}
 
 const H = (size, ...lines) =>
   `<h3 style="font-size:${size}px">${lines.map((l) => `<span class="line">${l}</span>`).join('')}</h3>`;
-const Q = (q, n) => `<div class="q"><div class="qq">${q}</div><div class="qn"><span class="pp"></span><span>이 질문에 <b>${n}명</b>이 답했어요</span></div></div>`;
 const SUB = (t, size = 33) => `<div class="sub" style="font-size:${size}px">${t}</div>`;
 const K = (t) => `<div class="kicker">${t}</div>`;
 const LIST = (...rows) => `<div class="list">${rows.map(([p, m]) =>
   `<div class="row"><div class="k"></div><div><div class="p">${p}</div>${m ? `<div class="m">${m}</div>` : ''}</div></div>`).join('')}</div>`;
 
+// 표지의 별 — 다섯 덩어리로 모인 점들(지도도 덩어리 5개다). 좌표는 손으로 둔 것.
+const STARS = (() => {
+  const pts = [];
+  // 제목이 아래쪽(y 900~)에 오므로 별은 그 위에만 둔다
+  const cl = [[200, 330], [800, 290], [330, 720], [840, 690], [560, 500]];
+  let seed = 7;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  cl.forEach(([cx, cy], ci) => {
+    for (let i = 0; i < 20; i++) {
+      const a = rnd() * Math.PI * 2, r = 40 + rnd() * 150;
+      const s = 6 + Math.round(rnd() * 8);
+      pts.push(`<i style="left:${Math.round(cx + Math.cos(a) * r)}px;top:${Math.round(cy + Math.sin(a) * r * .8)}px;width:${s}px;height:${s}px;opacity:${(.25 + rnd() * .5).toFixed(2)}"></i>`);
+    }
+  });
+  pts.push('<i class="me" style="left:596px;top:538px;width:22px;height:22px"></i>');
+  return `<div class="stars">${pts.join('')}</div>`;
+})();
+
 const card = (s) => `
 <div class="card">
   <div class="glow"></div><div class="glow2"></div>
+  ${s.stars ? STARS : ''}
   <div class="top">
     <div class="logo"><div class="circles"><div class="c1"></div><div class="c2"></div></div><div class="tita">티타</div></div>
     ${s.badge ? `<div class="badge">${s.badge}</div>` : ''}
@@ -104,65 +110,44 @@ const card = (s) => `
 </div>`;
 
 const cards = [
-  // 1 — 표지. 또래 숫자로 연다.
-  {n: 1, at: 'mid', badge: '새로 생긴 것', foot: '넘겨보세요 ›',
-    mid: H(72, '같은 질문에', '<span class="o">76명이 답했어요</span>') +
-      SUB('오늘의 결Q는 이제 답하기 전에도<br><em>몇 분이 답했는지</em> 보여요.', 36) +
-      Q('생각이 다른 사람을 만나면?', 76)},
+  // 1 — 표지.
+  {n: 1, at: 'bottom', badge: '새로 바뀐 것', foot: '넘겨보세요 ›', stars: true,
+    mid: H(76, '홈이', '<span class="o">한결 가벼워졌어요</span>') +
+      SUB('매일 들르는 두 가지만 홈에 두고,<br>나머지는 <em>갈 곳</em>으로 옮겼어요.', 36)},
 
-  // 2 — 결Q 답한 수. 문턱(20명)까지 사실대로.
-  {n: 2, at: 'mid', badge: '오늘의 결Q', foot: '넘겨보세요 ›', cap: '홈 > 오늘의 결Q',
-    mid: K('오늘의 결Q') + H(58, '혼자 고민하는 질문이', '<span class="o">아니었어요</span>') +
-      LIST(['질문 아래에 답한 분 수가 떠요', '스무 분 넘게 답한 질문부터 보여요'],
-           ['답을 누르면 어느 쪽이 많았는지 보여요', '나와 같은 답을 고른 분이 몇 분인지도요'],
-           ['답할수록 <b>결이 맞는 또래</b>를 더 잘 찾아드려요', ''])},
+  // 2 — 홈에 남은 것.
+  {n: 2, at: 'mid', badge: '홈', foot: '넘겨보세요 ›',
+    mid: K('홈') + H(60, '홈에는', '<span class="o">딱 두 가지만</span>') +
+      LIST(['오늘의 결Q', '하루 한 물음. 답이 쌓일수록 나와 결이 맞는 분이 보여요'],
+           ['오늘의 결친구', '결Q 답이 비슷한 또래 분들이에요'],
+           ["'내 자리 열기'는 <b>갈 곳</b> 탭 맨 위로", '날짜와 장소를 정해 자리를 올리는 건 이제 거기서 해요'])},
 
-  // 3 — 초대 이유 직접 적기.
-  {n: 3, at: 'mid', badge: '자리 초대', foot: '넘겨보세요 ›', cap: '알림 > 자리 초대',
-    mid: K('자리 초대') + H(58, '이번엔 못 가실 때,', '<span class="o">이유를 적어 주세요</span>') +
-      '<div class="chips"><span class="on">날짜나 시간이 안 맞아요</span><span>가기에 좀 멀어요</span><span>비용이 부담돼요</span><span>처음이라 조금 망설여져요</span></div>' +
-      '<div class="field">예) 토요일은 가게를 봐서요. 일요일이면 좋겠어요</div>' +
-      SUB('고르기만 하셔도, 직접 적기만 하셔도 돼요.<br>남겨 주신 말은 <em>다음 자리를 열 때</em> 그대로 봐요.', 32)},
+  // 3 — 결Q 답한 뒤.
+  {n: 3, at: 'mid', badge: '결Q', foot: '넘겨보세요 ›',
+    mid: K('결Q') + H(58, '답하고 나면,', '<span class="o">천천히 보고 넘어가요</span>') +
+      LIST(["<b>'다음으로'</b>를 눌러야 다음 물음이 나와요", '같은 답을 고른 분이 몇 분인지 다 보고 넘어가셔도 돼요'],
+           ["'결이 맞는 분들 보기'를 누르면", '추천 친구로 바로 가요'],
+           ['잘못 누르셨으면', "'잘못 눌렀어요'로 바로 고치시면 돼요"])},
 
-  // 4 — 알림 정리.
-  {n: 4, at: 'mid', badge: '알림', foot: '넘겨보세요 ›',
-    mid: K('알림') + H(60, '쌓인 알림,', '<span class="o">한 번에 정리해요</span>') +
-      '<div class="bar"><div class="t">알림</div><div class="a"><span class="r">모두 읽음</span><span class="d">모두 지우기</span></div></div>' +
-      LIST(['<b>모두 읽음</b> — 많이 쌓여 있어도 한 번에', ''],
-           ['<b>모두 지우기</b> — 한 번 더 물어본 뒤에 지워요', '지운 알림은 다시 볼 수 없어요'])},
+  // 4 — 같이 갈 분.
+  {n: 4, at: 'mid', badge: '갈 곳', foot: '넘겨보세요 ›',
+    mid: K('갈 곳') + H(58, '같이 갈 분을', '<span class="o">기다리는 곳이 보여요</span>') +
+      SUB("누군가 '같이 갈래요'를 눌러 둔 곳이<br>갈 곳 탭 위쪽에 모여요.<br><em>'저도 갈래요'</em>를 누르면 함께 갈 방이 열려요.<br><br>비슷한 나이대 분들 것만 보이고,<br>누가 기다리는지는 방에서 알게 돼요.", 34)},
 
   // 5 — 또래로 닫는다.
-  {n: 5, at: 'mid', badge: '새로 생긴 것', foot: '저장하기 ♡',
-    mid: H(56, '또래끼리라', '<span class="o">말이 통해요</span>') +
-      SUB('같은 질문에 고개를 끄덕이는 분들이<br><em>생각보다 가까이</em> 있어요.', 34) +
+  {n: 5, at: 'mid', badge: '새로 바뀐 것', foot: '저장하기 ♡',
+    mid: H(56, '또래끼리라', '<span class="o">설명이 짧아요</span>') +
+      SUB('비슷한 걸 좋아하는 분들이라<br><em>"그 시절" 한마디면</em> 통하는 게 있어요.', 34) +
       '<div class="box"><div class="t">티타는 <b>45세 이상</b>만 쓰는 앱이에요. 소개팅 앱이 아니고, ' +
       '결이 맞는 또래를 만나 같이 보고, 같이 걷는 곳이에요.<br><br>' +
-      '앱을 <b>업데이트</b>하시면 오늘의 결Q와 알림에서 바로 보여요.</div>' +
+      '앱을 업데이트하시면 <b>홈</b>과 <b>갈 곳</b>이 이렇게 바뀌어 있어요.</div>' +
       '<div class="tags"><span>@titakorea</span><span>tita-app.com</span></div></div>'},
 ];
 
-// 스토리(1080×1920) — 표지와 같은 내용, 세로로 늘리고 결Q 카드 아래에 업데이트 한 줄.
-//   node gen-insta-update-2026-12.cjs --story → ig_upd_story.png (→ assets/.../story.jpg)
-const STORY_CSS = `html,body{height:1920px}.card{height:1920px}
-.glow{top:-200px}.wrap.at-mid{top:52%}
-.upd{margin-top:56px;font-size:32px;color:#BFD0C4;line-height:1.55}
-.upd b{color:#D4B895}`;
-const story = {n: 'story', at: 'mid', badge: '새로 생긴 것', foot: '피드에서 자세히 ›', cap: '@titakorea',
-  mid: cards[0].mid + '<div class="upd">자리 초대에 못 가실 땐 <b>이유를 직접</b>,<br>쌓인 알림은 <b>한 번에 정리</b>해요.<br>앱을 업데이트하시면 바로 보여요.</div>'};
-
 (async () => {
   const dir = process.cwd();
-  if (process.argv.includes('--story')) {
-    fs.writeFileSync(path.join(dir, '_upd_story.html'),
-        `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}${STORY_CSS}</style></head><body>${card(story)}</body></html>`);
-    execFileSync(SHELL, ['--headless', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
-      '--window-size=1080,1920', '--default-background-color=00000000', '--virtual-time-budget=2500',
-      `--screenshot=${path.join(dir, 'ig_upd_story.png')}`, 'file://' + path.join(dir, '_upd_story.html')], {stdio: 'ignore'});
-    console.log('rendered story → ig_upd_story.png');
-    return;
-  }
   for (const s of cards) {
-    const f = `_upd_${s.n}.html`;
+    const f = `_upd12_${s.n}.html`;
     fs.writeFileSync(path.join(dir, f),
         `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body>${card(s)}</body></html>`);
     execFileSync(SHELL, [
@@ -171,10 +156,10 @@ const story = {n: 'story', at: 'mid', badge: '새로 생긴 것', foot: '피드�
       '--window-size=1080,1350',
       '--default-background-color=00000000',
       '--virtual-time-budget=2500',
-      `--screenshot=${path.join(dir, `ig_upd_${s.n}.png`)}`,
+      `--screenshot=${path.join(dir, `ig_upd12_${s.n}.png`)}`,
       'file://' + path.join(dir, f),
     ], {stdio: 'ignore'});
     console.log('rendered', s.n);
   }
-  console.log('\n끝. ig_upd_1..5.png');
+  console.log('\n끝. ig_upd12_1..5.png');
 })();
