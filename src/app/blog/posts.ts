@@ -76,13 +76,13 @@ export interface BlogPost {
 const ALL_POSTS: BlogPost[] = [
   {
     // 친구 초대 기능 안내(2026-12-21). 앱 글 끝에 초대 카드(appAction: "invite")가 붙는다.
-    // ⚠️ 날짜는 앱 3.2.55(버튼 그리는 빌드)가 양쪽 스토어에 나간 날로 바꾼다. 그 전엔 먼 날짜로 숨겨 둔다.
+    // 앱 3.2.60이 양쪽 스토어에 나간 날(2026-12-22) 공개.
     // 사실은 invite_friend_card.dart·functions/invites.js에서 옮겼다. 보상 없음 — 혜택 약속 금지.
     slug: "invite-a-friend",
     title: "같이 가고 싶은 친구, 이제 티타로 불러 보세요",
     description:
       "마이페이지 '친구에게 티타 알려주기'에서 링크 하나를 보내면 돼요. 친구분이 가입하고 본인인증까지 마치면 알림으로 알려 드려요. 링크에는 무작위 코드만 실려요.",
-    date: "2099-01-01",
+    date: "2026-12-22",
     category: "티타 이야기",
     tags: ["친구 초대", "티타 소식", "또래 친구", "45세 이상"],
     cover: "/blog/invite-friend/card-1.jpg",
