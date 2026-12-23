@@ -417,6 +417,12 @@ try {
     console.log(hit ? `${prefix}: 최근 3일 안에 올라감` : `${prefix}: 최근 3일 안에 없음`);
     process.exit(hit ? 0 : 1);
   }
+  // 최근 N시간 안에 피드에 뭐라도 올렸으면 0. 빈 큐가 "오늘 이미 올림"인지 "빠진 날"인지 가른다.
+  if (flag("posted-within")) {
+    const since = Date.now() - Number(opt("posted-within")) * 3600 * 1000;
+    const hit = Object.entries(await readLedger()).some(([k, v]) => !k.includes("#") && Date.parse(v.published_at) >= since);
+    process.exit(hit ? 0 : 1);
+  }
   if (flag("story")) { await publishStory(opt("story")); process.exit(0); }
   if (flag("reel")) { await publishReel(opt("reel")); process.exit(0); }
 

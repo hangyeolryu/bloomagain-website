@@ -62,6 +62,13 @@ node scripts/instagram/insights.mjs --recent 5                       # 최근 5�
 (scope에 insights 권한을 넣어 두었다). 그 전까지 조회수는 built-in browser로 instagram.com/titakorea/reels/
 그리드를 열면 릴스마다 보인다.
 
+### 자동 연장 토큰 — 어드민에서 한 번 연결
+
+어드민 → **인스타·스레드** → 인스타그램 「연결하기」를 한 번 누르면 그 뒤로는 서버(Firebase `socialDailyUpkeep`)가 토큰을
+연장하고, 자동 게시 워크플로가 매번 새 토큰을 받아 쓴다(`auto-token.mjs`). 로그에 "자동 연장 토큰으로 올린다"가 찍히면 된 것.
+못 받으면 아래 시크릿 `IG_ACCESS_TOKEN`으로 올린다. 서버가 멈춘 날에도 게시는 돌아야 하니 시크릿은 지우지 않는다.
+**내 컴퓨터에서 손으로 올릴 때**는 여전히 `.env.local`의 토큰을 쓰므로 그건 아래대로 연장해야 한다.
+
 ### 토큰 수명 — 60일, 만료 전에 연장
 
 발급일 기준 60일. 만료 **전에** 연장해야 하고, 지나면 위 2~3번을 다시 한다.
