@@ -158,7 +158,7 @@ export function JariFlow() {
     return (
       <Card>
         <p style={{ margin: "0 0 6px", fontSize: 14, fontWeight: 700, color: TITA.forestMid }}>
-          신청이 들어갔어요
+          신청을 받았어요. 앱에서 본인인증만 남았어요
         </p>
         <p style={{ margin: "0 0 10px", fontSize: 21, fontWeight: 800, color: TITA.forestDeep, lineHeight: 1.35 }}>
           {picked.cardTitle || picked.dateLabel}
@@ -174,8 +174,8 @@ export function JariFlow() {
           }}
         >
           <p style={{ margin: "0 0 10px", fontSize: 15.5, lineHeight: 1.65, color: TITA.ink }}>
-            앱을 받아 두시면 그날 함께하실 분들의 대화방이 열리고, 다음 자리도 앱에서 바로 보실 수
-            있어요. 지금 안 받으셔도 자리는 그대로예요.
+            웹에서는 나이를 확인할 수 없어서, 앱에서 본인인증을 하셔야 모임 대화방에 초대돼요.
+            티타 앱에 가입해 인증하시고, 이 자리를 앱에서 한 번 더 신청해 주세요.
           </p>
           <StoreDownloadButton
             source="jari_done"
@@ -193,7 +193,8 @@ export function JariFlow() {
           다음 자리가 열리면 문자로 알려 드릴게요
         </p>
         <p style={{ margin: "0 0 16px", fontSize: 16, lineHeight: 1.7, color: TITA.muted }}>
-          말씀하신 동네 가까이에 자리가 생기면 먼저 알려 드려요.
+          말씀하신 동네 가까이에 자리가 생기면 먼저 알려 드려요. 웹에서는 나이를
+          확인할 수 없어서, 앱에서 본인인증을 하셔야 모임 대화방에 초대돼요. 미리 해 두시면 자리가 열릴 때 바로 신청하실 수 있어요.
         </p>
         <StoreDownloadButton
           source="jari_notify_done"
@@ -560,6 +561,12 @@ function ApplyForm({
 
       {err && (
         <p style={{ margin: "0 0 10px", fontSize: 14.5, color: "#9A4B33", lineHeight: 1.6 }}>{err}</p>
+      )}
+
+      {mode === "apply" && (
+        <p style={{ margin: "0 0 10px", fontSize: 14.5, lineHeight: 1.6, color: TITA.ink }}>
+          웹에서는 나이를 확인할 수 없어서, 신청 뒤에 앱에서 본인인증을 하셔야 모임 대화방에 초대돼요.
+        </p>
       )}
 
       <button type="submit" disabled={!ready || busy} style={{ ...primaryBtn(true), opacity: ready && !busy ? 1 : 0.45 }}>

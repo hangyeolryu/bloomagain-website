@@ -4,7 +4,7 @@ import { join } from "path";
 
 // 이번 주 티타 자리 공유 카드(1200×630). output:'export' 호환 정적 생성.
 export const dynamic = "force-static";
-export const alt = "이번 주 티타 자리 — 날짜 정해진 자리, 앱 없이 신청";
+export const alt = "이번 주 티타 자리 — 날짜와 장소가 정해진 45세 이상 모임";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -91,12 +91,12 @@ export default async function Image() {
             같이 갈 자리가 있어요
           </div>
           <div style={{ color: sage, fontSize: 32, fontWeight: 600, marginTop: 10 }}>
-            전시 보고 차 한잔. 날짜 정해진 자리, 앱 없이 신청
+            전시 보고 차 한잔. 날짜와 장소가 정해져 있어요
           </div>
         </div>
 
         <div style={{ display: "flex", gap: 14 }}>
-          {["45세 이상", "앱 없이 신청", "문자로 안내"].map((t) => (
+          {["45세 이상", "본인인증한 분들만", "문자로 안내"].map((t) => (
             <div
               key={t}
               style={{
