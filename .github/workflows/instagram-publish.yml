@@ -6,6 +6,10 @@
 # 세트에 story.jpg가 있으면 스토리도 같이 올린다.
 # 수동으로는 Actions 탭 → Run workflow → slug 입력.
 #
+# 토큰: 어드민 "인스타·스레드"에서 연결해 두면 자동으로 연장되는 토큰을 받아 쓴다(auto-token.mjs, GitHub OIDC).
+#   못 받으면(연결 전·서버 오류) 아래 IG_ACCESS_TOKEN 시크릿으로 올린다. 그래서 시크릿은 지우지 말 것.
+# 실패하거나 큐가 비면 운영자 앱으로 알림이 간다(alert 잡).
+#
 # 필요한 Secrets (Settings → Secrets and variables → Actions)
 #   IG_ACCESS_TOKEN   만료 없는 시스템유저 토큰(Unified 로그인) 권장.
 #                     Instagram 로그인형 60일 토큰이면 만료 전에
@@ -67,6 +71,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       autofill: ${{ steps.q.outputs.autofill }}
+      empty: ${{ steps.q.outputs.empty }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -87,6 +92,10 @@ jobs:
             AUTOFILL=yes
           fi
           echo "autofill=$AUTOFILL" >> "$GITHUB_OUTPUT"
+          # 올릴 것도 없고 오늘 올린 것도 없는 예약 실행 = 조용히 빠진 날
+          EMPTY=no
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -z "$NEXT" ] && [ "$AUTOFILL" = "no" ] && ! node scripts/instagram/publish.mjs --posted-within 20; then EMPTY=yes; fi
+          echo "empty=$EMPTY" >> "$GITHUB_OUTPUT"
           echo "큐 다음: ${NEXT:-없음} · 요일(KST) $DOW · 자동 채움: $AUTOFILL" | tee -a "$GITHUB_STEP_SUMMARY"
 
   autofill:
@@ -159,6 +168,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write # 자동 연장 토큰을 받을 때 쓰는 신원표
     steps:
       - uses: actions/checkout@v4
         with:
@@ -174,6 +184,14 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
         run: |
+          # 토큰은 이 단계 안에서만 쓴다(step output·GITHUB_ENV에 남기지 않는다). 가린 다음 넘긴다.
+          if AUTO=$(node scripts/instagram/auto-token.mjs); then
+            echo "::add-mask::$AUTO"
+            export IG_ACCESS_TOKEN="$AUTO" IG_GRAPH_HOST=graph.instagram.com
+            echo "자동 연장 토큰으로 올린다"
+          else
+            echo "::warning::자동 연장 토큰을 못 받아 기존 시크릿으로 올린다"
+          fi
           ARGS=""
           if [ -n "${{ inputs.slug }}" ]; then ARGS="--slug ${{ inputs.slug }}"; else ARGS="--next --with-story"; fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
@@ -192,3 +210,20 @@ jobs:
           git add assets/instagram/published.json
           git commit -m "chore(인스타): 게시 장부 갱신 [skip ci]"
           git push
+
+  # 실패·빈 큐를 운영자 앱으로 알린다. 같은 종류는 하루 한 번만(서버가 거른다).
+  alert:
+    needs: [plan, autofill, publish]
+    if: ${{ !cancelled() && (failure() || needs.plan.outputs.empty == 'yes') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/instagram/auto-token.mjs --alert ${{ contains(needs.*.result, 'failure') && 'failed' || 'empty' }}
