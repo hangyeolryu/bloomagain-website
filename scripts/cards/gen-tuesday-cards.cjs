@@ -7,6 +7,9 @@
 //     "pages": [
 //       { "type": "cover", "title": "…<br>…", "sub": "…", "photo": "photo.jpg" },   // photo는 선택 — 세트 폴더 기준
 //         사진은 얼굴 없는 컷만(손·찻잔·물건). 아래쪽에 깔고 위로 배경색에 녹인다(insight-15 문법).
+//       { "type": "hook", "title": "…<br>…", "photo": "cover.jpg", "focus": "50% 60%", "drop": 150, "dim": 1 },   // 2027-01부터 표지는 이걸로
+//         사람이 나오는 4:5 사진을 꽉 채우고 어둡게 덮은 뒤, 궁금하게 하는 한 문장만 얹는다. 선택값: focus=살릴 자리, drop=얼굴이 글자에
+//         닿으면 사진을 내리는 px, dim=덮개 진하기(밝은 사진 1, 원래 어두운 사진 0.5).
 //       { "type": "scene", "title": "…", "body": "…" },          // 흰 상자
 //       { "type": "turn",  "title": "…", "body": "…" },          // 숲색 상자(전환)
 //       { "type": "ask",   "k": "하나 여쭤볼게요", "q": "…", "a": "…", "note": "…<b>강조</b>…" }   // 마지막 장
@@ -24,6 +27,7 @@ const DIR = path.join(__dirname, '../../assets/instagram', SLUG);
 const set = JSON.parse(fs.readFileSync(path.join(DIR, 'set.json'), 'utf8'));
 const LABEL = set.label || '또래 이야기', BAND = set.band || '티타 · 45세 이상 또래';
 const FONT = 'file://' + path.join(__dirname, 'fonts/GowunDodum-Regular.woff2');
+const BOLD = 'file://' + path.join(__dirname, '../../src/app/fonts/Pretendard-Bold.otf');
 const W = 1080, H = 1350;
 
 const SHELL = (() => {
@@ -44,6 +48,7 @@ const SHELL = (() => {
 
 const CSS = `
 @font-face{font-family:Gowun;font-weight:400;src:url('${FONT}') format('woff2')}
+@font-face{font-family:PretendardB;src:url('${BOLD}') format('opentype')}
 *{margin:0;padding:0;box-sizing:border-box;font-weight:400}
 html,body{width:${W}px;height:${H}px}
 .card{position:relative;width:${W}px;height:${H}px;font-family:Gowun,sans-serif;-webkit-font-smoothing:antialiased;
@@ -78,12 +83,23 @@ h2{font-size:76px;line-height:1.32;letter-spacing:-.03em;word-break:keep-all}
   #FBF7F0 0%, rgba(251,247,240,.70) 14%, rgba(251,247,240,.18) 42%, rgba(251,247,240,0) 70%)}
 .card.photo .mid{justify-content:flex-start;padding-top:70px;position:relative;z-index:1}
 .card.photo .top{position:relative;z-index:1}
+.card.hook{background:#111;color:#fff;padding:84px 76px;font-family:PretendardB,sans-serif}
+.hook img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hook img.drop{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 24%)}
+.hook .dim{position:absolute;inset:0;background:linear-gradient(to bottom,
+  rgba(8,12,10,.86) 0%, rgba(8,12,10,.74) 32%, rgba(8,12,10,.24) 48%, rgba(8,12,10,.12) 78%, rgba(8,12,10,.62) 100%)}
+.hook .in{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+.hook .mark{font-size:34px;letter-spacing:.02em;opacity:.92}
+.hook h1{font-size:112px;line-height:1.24;letter-spacing:-.045em;margin-top:52px;text-shadow:0 2px 28px rgba(0,0,0,.45)}
+.hook .go{margin-top:auto;font-size:32px;text-align:right;opacity:.92}
 `;
 
 const N = set.pages.length;
 const top = (i, first) => `<div class="top"><div class="${first ? 'label' : 'brand'}">${first ? LABEL : '티타'}</div>${N > 1 ? `<div class="no">${i} / ${N}</div>` : ''}</div>`;
 const band = (left, right) => `<div class="band"><span>${left}</span><span class="next">${right}</span></div>`;
 const render = {
+  hook: (p) => `<div class="card hook"><img src="file://${path.join(DIR, p.photo)}" class="${p.drop ? 'drop' : ''}" style="object-position:${p.focus || '50% 50%'};top:${p.drop || 0}px"><div class="dim" style="opacity:${p.dim || 1}"></div>
+    <div class="in"><div class="mark">티타</div><h1>${p.title}</h1><div class="go">${N > 1 ? '넘겨보세요 ›' : '댓글로 알려 주세요'}</div></div></div>`,
   cover: (p, i) => `<div class="card${p.photo ? ' photo' : ''}">${p.photo ? `<div class="bleed"><img src="file://${path.join(DIR, p.photo)}"></div>` : ''}${top(i, true)}
     <div class="mid"><h1>${p.title}</h1><div class="sub">${p.sub || ''}</div></div>
     ${band(BAND, N > 1 ? '넘겨보세요 ›' : (p.cta || '댓글로 알려 주세요'))}</div>`,
