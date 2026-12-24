@@ -40,3 +40,4 @@ mon-seolbim-2027-02 2027-02-01
 seoul-free-2026-11-w4
 seoul-free-2026-12-w1
 seoul-free-2026-12-w2
+seoul-free-2026-12-w3

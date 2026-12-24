@@ -1,0 +1,126 @@
+{
+  "cover": {
+    "badge": "12월",
+    "title": [
+      "12월에 서울에서,",
+      "무료로 볼 수 있는 것"
+    ],
+    "sub": "6군데 더 골랐어요. 전부 <em>관람료가 없어요.</em>"
+  },
+  "rows": [
+    {
+      "img": "thumb-1.jpg",
+      "d": "내년 2월<br>21일까지",
+      "t": "송파구",
+      "p": "삼국사기, 삼국유사 - 백제를 기록하다",
+      "m": "한성백제박물관 · <b>무료</b>"
+    },
+    {
+      "img": "thumb-2.jpg",
+      "d": "내년 4월<br>4일까지",
+      "t": "도봉구",
+      "p": "눈을 감으면",
+      "m": "서울시립 사진미술관 · <b>무료</b>"
+    },
+    {
+      "img": "thumb-3.jpg",
+      "d": "내년 4월<br>11일까지",
+      "t": "관악구",
+      "p": "적응의 역학",
+      "m": "서울시립 남서울미술관 · <b>무료</b>"
+    },
+    {
+      "img": "thumb-4.jpg",
+      "d": "12월 31일<br>까지",
+      "t": "중구",
+      "p": "서울라이트 DDP 2026 겨울",
+      "m": "동대문디자인플라자 전면부 · <b>무료</b>"
+    },
+    {
+      "img": "thumb-5.jpg",
+      "d": "내년 2월<br>28일까지",
+      "t": "중구",
+      "p": "서울도시건축비엔날레 10주년 기념전시",
+      "m": "서울도시건축전시관 · <b>무료</b>"
+    },
+    {
+      "img": "thumb-6.jpg",
+      "d": "내년 5월<br>16일까지",
+      "t": "노원구",
+      "p": "권병준: 내 마음속에 너는",
+      "m": "서울시립 북서울미술관 · <b>무료</b>"
+    }
+  ],
+  "closing": {
+    "title": [
+      "같은 걸 봐도",
+      "느끼는 건 달라요"
+    ],
+    "sub": "비슷한 걸 좋아하는 또래끼리라<br><em>달라도 이야기할 게 생겨요.</em>",
+    "box": "티타는 <b>45세 이상</b>만 쓰는 앱이에요. 가고 싶은 곳이 있으면 앱에서 자리를 열어 보세요. <b>먼저 가서 기다리는 사람</b>이 되는 것도 좋구요."
+  },
+  "source": "서울시 문화행사 정보 (data.seoul.go.kr)",
+  "events": [
+    {
+      "title": "삼국사기, 삼국유사 - 백제를 기록하다",
+      "when": "~내년 2월 21일(일)",
+      "place": "한성백제박물관 기획전시실1,2",
+      "gu": "송파구",
+      "fee": "무료",
+      "target": "누구나",
+      "link": "https://baekjemuseum.seoul.go.kr/module/index.jsp?boardid=a&code=DP&mmode=content&mpid=SBM0203000000&pid=23715",
+      "cat": "전시/미술"
+    },
+    {
+      "title": "눈을 감으면",
+      "when": "~내년 4월 4일(일)",
+      "place": "서울시립 사진미술관 3층 3,4전시실",
+      "gu": "도봉구",
+      "fee": "무료",
+      "target": "누구나",
+      "link": "https://sema.seoul.go.kr/kr/whatson/exhibition/detail?exNo=1616117",
+      "cat": "전시/미술"
+    },
+    {
+      "title": "적응의 역학",
+      "when": "~내년 4월 11일(일)",
+      "place": "서울시립 남서울미술관 2층 전시실",
+      "gu": "관악구",
+      "fee": "무료",
+      "target": "누구나",
+      "link": "https://sema.seoul.go.kr/kr/whatson/exhibition/detail?exNo=1614453",
+      "cat": "전시/미술"
+    },
+    {
+      "title": "서울라이트 DDP 2026 겨울",
+      "when": "~12월 31일(목)",
+      "place": "동대문디자인플라자(DDP) 전면부 및 일대",
+      "gu": "중구",
+      "fee": "무료",
+      "target": "누구나",
+      "link": "https://ddp.or.kr/index.html?menuno=230&siteno=2&bbsno=800&boardno=16&bbstopno=800&act=view",
+      "cat": "전시/미술"
+    },
+    {
+      "title": "서울도시건축비엔날레 10주년 기념전시",
+      "when": "~내년 2월 28일(일)",
+      "place": "서울도시건축전시관 지하 2층 ",
+      "gu": "중구",
+      "fee": "무료",
+      "target": "누구나",
+      "link": "https://www.seoulbiennale.org/front/kor/news/notice/view.do?board_sn=181&searchCondition=&searchKeyword=&sBbs_group_code=B01",
+      "cat": "전시/미술"
+    },
+    {
+      "title": "권병준: 내 마음속에 너는",
+      "when": "~내년 5월 16일(일)",
+      "place": "서울시립 북서울미술관 지하 1층 전시실 5, 6",
+      "gu": "노원구",
+      "fee": "무료",
+      "target": "누구나",
+      "link": "https://sema.seoul.go.kr/kr/whatson/exhibition/detail?exNo=1538201",
+      "cat": "전시/미술"
+    }
+  ],
+  "theme": "cream"
+}
