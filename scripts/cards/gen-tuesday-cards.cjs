@@ -10,6 +10,7 @@
 //       { "type": "hook", "title": "…<br>…", "photo": "cover.jpg", "focus": "50% 60%", "drop": 150, "dim": 1 },   // 2027-01부터 표지는 이걸로
 //         사람이 나오는 4:5 사진을 꽉 채우고 어둡게 덮은 뒤, 궁금하게 하는 한 문장만 얹는다. 선택값: focus=살릴 자리, drop=얼굴이 글자에
 //         닿으면 사진을 내리는 px, dim=덮개 진하기(밝은 사진 1, 원래 어두운 사진 0.5).
+//         다른 생성기로 구운 세트의 표지만 바꿀 땐 set.json 맨 위에 "coverOnly": true, "total": 전체 장수 — card-1만 다시 굽는다.
 //       { "type": "scene", "title": "…", "body": "…" },          // 흰 상자
 //       { "type": "turn",  "title": "…", "body": "…" },          // 숲색 상자(전환)
 //       { "type": "ask",   "k": "하나 여쭤볼게요", "q": "…", "a": "…", "note": "…<b>강조</b>…" }   // 마지막 장
@@ -91,10 +92,10 @@ h2{font-size:76px;line-height:1.32;letter-spacing:-.03em;word-break:keep-all}
 .hook .in{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
 .hook .mark{font-size:34px;letter-spacing:.02em;opacity:.92}
 .hook h1{font-size:112px;line-height:1.24;letter-spacing:-.045em;margin-top:52px;text-shadow:0 2px 28px rgba(0,0,0,.45)}
-.hook .go{margin-top:auto;font-size:32px;text-align:right;opacity:.92}
+.hook .go{margin-top:auto;font-size:34px;text-align:right;text-shadow:0 1px 4px rgba(0,0,0,.8),0 0 18px rgba(0,0,0,.8)}
 `;
 
-const N = set.pages.length;
+const N = set.total || set.pages.length;
 const top = (i, first) => `<div class="top"><div class="${first ? 'label' : 'brand'}">${first ? LABEL : '티타'}</div>${N > 1 ? `<div class="no">${i} / ${N}</div>` : ''}</div>`;
 const band = (left, right) => `<div class="band"><span>${left}</span><span class="next">${right}</span></div>`;
 const render = {
@@ -123,7 +124,7 @@ const pages = set.pages.map((p, i) => {
 });
 
 fs.mkdirSync(DIR, { recursive: true });
-for (const f of fs.readdirSync(DIR)) if (/^card-\d+\.(jpe?g|png)$/.test(f)) fs.unlinkSync(path.join(DIR, f));
+for (const f of fs.readdirSync(DIR)) if (!set.coverOnly && /^card-\d+\.(jpe?g|png)$/.test(f)) fs.unlinkSync(path.join(DIR, f));
 pages.forEach((html, i) => {
   const f = path.join(os.tmpdir(), `_tue_${SLUG}_${i + 1}.html`);
   const png = path.join(DIR, `card-${i + 1}.png`), jpg = png.replace(/\.png$/, '.jpg');

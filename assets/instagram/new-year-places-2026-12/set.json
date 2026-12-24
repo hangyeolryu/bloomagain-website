@@ -2,11 +2,7 @@
   "label": "또래 이야기",
   "band": "티타 · 45세 이상 또래",
   "pages": [
-    {
-      "type": "cover",
-      "title": "새해 계획은<br>작아도 괜찮아요",
-      "sub": "한 달에 한 번, 가 보고 싶던 곳이면요."
-    },
+    { "type": "hook", "title": "새해 계획,<br>하나면 돼요", "photo": "cover.jpg", "drop": 80, "dim": 0.6 },
     {
       "type": "scene",
       "title": "'운동하기' '책 읽기'는<br>해마다 적잖아요",

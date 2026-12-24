@@ -1,0 +1,7 @@
+{
+  "coverOnly": true,
+  "total": 4,
+  "pages": [
+    { "type": "hook", "title": "새해 다짐, 아직<br>하고 계세요?", "photo": "cover.jpg", "drop": 200, "dim": 0.6 }
+  ]
+}
