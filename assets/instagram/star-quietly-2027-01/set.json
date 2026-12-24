@@ -2,12 +2,7 @@
   "label": "또래 이야기",
   "band": "티타 · 45세 이상 또래",
   "pages": [
-    {
-      "type": "cover",
-      "title": "먼저 말 걸기,<br>어려운 게 당연해요",
-      "sub": "보내는 쪽은 걱정하고,<br>받는 쪽은 생각보다 반가워해요.",
-      "photo": "photo.jpg"
-    },
+    { "type": "hook", "title": "먼저 연락하면<br>귀찮아할까요?", "photo": "cover.jpg", "drop": 170, "dim": 0.6 },
     {
       "type": "scene",
       "title": "답 없으면 어쩌지,<br>뭐라고 하지",

@@ -2,6 +2,6 @@
   "label": "월요일 물음",
   "band": "티타 · 45세 이상 또래",
   "pages": [
-    { "type": "cover", "title": "새해 떡국,<br>드셨어요?", "sub": "집 떡국에 꼭 들어가는 건<br>뭐예요?", "photo": "photo.jpg" }
+    { "type": "hook", "title": "떡국에 이거<br>넣는 집 있어요?", "photo": "cover.jpg", "drop": 150, "dim": 0.6 }
   ]
 }

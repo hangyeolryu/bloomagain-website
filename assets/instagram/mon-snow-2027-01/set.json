@@ -2,6 +2,6 @@
   "label": "월요일 물음",
   "band": "티타 · 45세 이상 또래",
   "pages": [
-    { "type": "cover", "title": "눈 오는 날이면<br>생각나는 장면", "sub": "누구랑, 어디였어요?", "photo": "photo.jpg" }
+    { "type": "hook", "title": "눈 오면<br>누가 생각나요?", "photo": "cover.jpg", "drop": 40, "dim": 0.6 }
   ]
 }

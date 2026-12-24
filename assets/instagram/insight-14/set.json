@@ -1,0 +1,7 @@
+{
+  "coverOnly": true,
+  "total": 5,
+  "pages": [
+    { "type": "hook", "title": "다 읽고 왜<br>그냥 닫았을까요?", "photo": "cover.jpg", "drop": 70, "dim": 0.6 }
+  ]
+}
