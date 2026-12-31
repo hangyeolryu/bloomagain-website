@@ -41,3 +41,4 @@ seoul-free-2026-11-w4
 seoul-free-2026-12-w1
 seoul-free-2026-12-w2
 seoul-free-2026-12-w3
+seoul-free-2027-01-w1
